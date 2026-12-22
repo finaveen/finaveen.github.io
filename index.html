@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naveen Ramdurg, CA | Resume & AI in Finance</title>
+  <title>Naveen Ramdurg, Chartered Accountant | Resume & AI in Finance</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
       --text: #0f172a; --muted: #475569; --border: #e2e8f0;
       --navy: #0f172a; --accent: #0d9488; --accent-soft: #f0fdfa;
       --gold: #b45309; --gold-soft: #fffbeb;
-      --nav-bg: rgba(248, 250, 252, 0.96);
+      --nav-bg: rgba(248, 250, 252, 0.98);
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
     [data-theme="dark"] {
@@ -21,7 +21,7 @@
       --text: #f8fafc; --muted: #94a3b8; --border: #1f2937;
       --navy: #f8fafc; --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.14);
       --gold: #f59e0b; --gold-soft: rgba(245, 158, 11, 0.14);
-      --nav-bg: rgba(11, 17, 32, 0.96);
+      --nav-bg: rgba(11, 17, 32, 0.98);
       --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
     }
 
@@ -30,14 +30,15 @@
     body {
       font-family: 'Inter', -apple-system, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.6;
+      padding-top: 104px;
       transition: background 0.25s, color 0.25s;
     }
     .serif { font-family: 'Playfair Display', Georgia, serif; }
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Fixed / Sticky Top Header (Contact Banner + Nav) */
+    /* Permanently Fixed Top Header (Contact Banner + Nav) */
     .site-header {
-      position: sticky; top: 0; z-index: 100;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
       width: 100%;
     }
     .contact-banner {
@@ -73,7 +74,7 @@
     .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
     /* Hero */
-    .hero { padding: 52px 0 40px; }
+    .hero { padding: 48px 0 40px; }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
       font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
@@ -163,10 +164,11 @@
       .contact-items { justify-content: center; gap: 6px 12px; }
       .banner-loc { display: none; }
       .nav-inner { flex-direction: column; padding: 10px 14px; gap: 8px; }
+      .brand { font-size: 15.5px; text-align: center; }
       .nav-links { width: 100%; justify-content: center; gap: 8px; flex-wrap: wrap; }
       .nav-links a { font-size: 13px; padding: 5px 10px; }
       .container { padding-left: 16px; padding-right: 16px; }
-      .hero { padding: 28px 0 26px; }
+      .hero { padding: 26px 0 26px; }
       .hero h1 { font-size: 28px; }
       .hero p { font-size: 14.5px; margin-bottom: 24px; }
       .metrics-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -184,7 +186,7 @@
 <body>
 
   <!-- FIXED TOP HEADER -->
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="contact-banner">
       <div class="contact-banner-inner">
         <div class="contact-items">
@@ -197,7 +199,7 @@
     </div>
     <nav>
       <div class="nav-inner">
-        <a href="index.html" class="brand serif">Naveen Ramdurg, <span>CA</span></a>
+        <a href="index.html" class="brand serif">Naveen Ramdurg, <span>Chartered Accountant</span></a>
         <div class="nav-links">
           <a href="index.html" class="active">Resume</a>
           <a href="case-study.html">Case Study</a>
@@ -211,7 +213,7 @@
 
     <!-- HERO -->
     <div class="hero">
-      <div class="eyebrow">Chartered Accountant &bull; FP&A &bull; Business Finance &bull; AI</div>
+      <div class="eyebrow">FP&amp;A &bull; Business Finance &bull; Internal Audit &bull; AI</div>
       <h1 class="serif">Building AI-native finance.</h1>
       <p>
         Chartered Accountant with 5+ years of experience across FP&A and Business Finance managing $25M to $400M P&L portfolios, architecting long-range financial models, and building Gemini-powered financial automation workflows.
@@ -380,7 +382,7 @@
   <footer>
     <div class="container">
       <div>
-        &copy; <span id="yr"></span> Naveen Ramdurg, CA &bull;
+        &copy; <span id="yr"></span> Naveen Ramdurg, Chartered Accountant &bull;
         <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a> &bull;
         <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">LinkedIn</a>
       </div>
@@ -392,6 +394,14 @@
 
   <script>
     document.getElementById('yr').textContent = new Date().getFullYear();
+
+    function syncHeaderOffset() {
+      const hdr = document.getElementById('siteHeader');
+      if (hdr) document.body.style.paddingTop = hdr.offsetHeight + 'px';
+    }
+    window.addEventListener('load', syncHeaderOffset);
+    window.addEventListener('resize', syncHeaderOffset);
+    syncHeaderOffset();
 
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
