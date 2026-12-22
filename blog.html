@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blog | Naveen Ramdurg, CA</title>
+  <title>Blog | Naveen Ramdurg, Chartered Accountant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -12,14 +12,14 @@
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
       --text: #0f172a; --muted: #475569; --border: #e2e8f0;
       --accent: #0d9488; --accent-soft: #f0fdfa;
-      --nav-bg: rgba(248, 250, 252, 0.96);
+      --nav-bg: rgba(248, 250, 252, 0.98);
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
     [data-theme="dark"] {
       --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
       --text: #f8fafc; --muted: #94a3b8; --border: #1f2937;
       --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.14);
-      --nav-bg: rgba(11, 17, 32, 0.96);
+      --nav-bg: rgba(11, 17, 32, 0.98);
       --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
     }
 
@@ -28,13 +28,14 @@
     body {
       font-family: 'Inter', -apple-system, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.6;
+      padding-top: 104px;
       transition: background 0.25s, color 0.25s;
     }
     .serif { font-family: 'Playfair Display', Georgia, serif; }
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Fixed / Sticky Top Header */
-    .site-header { position: sticky; top: 0; z-index: 100; width: 100%; }
+    /* Permanently Fixed Top Header */
+    .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; width: 100%; }
     .contact-banner {
       background: #060a14; color: #e2e8f0; font-size: 12.5px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -115,9 +116,10 @@
       .contact-items { justify-content: center; gap: 6px 12px; }
       .banner-loc { display: none; }
       .nav-inner { flex-direction: column; padding: 10px 14px; gap: 8px; }
+      .brand { font-size: 15.5px; text-align: center; }
       .nav-links { width: 100%; justify-content: center; gap: 8px; flex-wrap: wrap; }
       .nav-links a { font-size: 13px; padding: 5px 10px; }
-      .container { padding: 28px 16px; }
+      .container { padding: 26px 16px; }
       .sec-head h1 { font-size: 24px; }
       .btn-outline { width: 100%; }
       .blog-card { padding: 18px 16px; }
@@ -127,7 +129,7 @@
 <body>
 
   <!-- FIXED TOP HEADER -->
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="contact-banner">
       <div class="contact-banner-inner">
         <div class="contact-items">
@@ -140,7 +142,7 @@
     </div>
     <nav>
       <div class="nav-inner">
-        <a href="index.html" class="brand serif">Naveen Ramdurg, <span>CA</span></a>
+        <a href="index.html" class="brand serif">Naveen Ramdurg, <span>Chartered Accountant</span></a>
         <div class="nav-links">
           <a href="index.html">Resume</a>
           <a href="case-study.html">Case Study</a>
@@ -169,7 +171,7 @@
   <footer>
     <div class="container" style="padding:0 24px;">
       <div>
-        &copy; <span id="yr"></span> Naveen Ramdurg, CA &bull;
+        &copy; <span id="yr"></span> Naveen Ramdurg, Chartered Accountant &bull;
         <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a> &bull;
         <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">LinkedIn</a>
       </div>
@@ -181,6 +183,14 @@
 
   <script>
     document.getElementById('yr').textContent = new Date().getFullYear();
+
+    function syncHeaderOffset() {
+      const hdr = document.getElementById('siteHeader');
+      if (hdr) document.body.style.paddingTop = hdr.offsetHeight + 'px';
+    }
+    window.addEventListener('load', syncHeaderOffset);
+    window.addEventListener('resize', syncHeaderOffset);
+    syncHeaderOffset();
 
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
