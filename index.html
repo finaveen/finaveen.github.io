@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,16 +13,20 @@
       --text: #0f172a; --muted: #475569; --border: #e2e8f0;
       --navy: #0f172a; --accent: #0d9488; --accent-soft: #f0fdfa;
       --gold: #b45309; --gold-soft: #fffbeb;
+      --nav-bg: rgba(248, 250, 252, 0.96);
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
     [data-theme="dark"] {
       --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
       --text: #f8fafc; --muted: #94a3b8; --border: #1f2937;
-      --navy: #f8fafc; --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.12);
-      --gold: #f59e0b; --gold-soft: rgba(245, 158, 11, 0.12);
+      --navy: #f8fafc; --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.14);
+      --gold: #f59e0b; --gold-soft: rgba(245, 158, 11, 0.14);
+      --nav-bg: rgba(11, 17, 32, 0.96);
       --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100%; }
     body {
       font-family: 'Inter', -apple-system, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.6;
@@ -31,10 +35,14 @@
     .serif { font-family: 'Playfair Display', Georgia, serif; }
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Common Contact Banner */
+    /* Fixed / Sticky Top Header (Contact Banner + Nav) */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      width: 100%;
+    }
     .contact-banner {
-      background: #0f172a; color: #e2e8f0; font-size: 12.5px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: #060a14; color: #e2e8f0; font-size: 12.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .contact-banner-inner {
       max-width: 1080px; margin: 0 auto; padding: 8px 24px;
@@ -44,13 +52,11 @@
     .contact-banner a:hover { text-decoration: underline; }
     .contact-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 
-    /* Navigation */
     nav {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(248, 250, 252, 0.9); backdrop-filter: blur(10px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    [data-theme="dark"] nav { background: rgba(11, 17, 32, 0.9); }
     .nav-inner {
       max-width: 1080px; margin: 0 auto; padding: 14px 24px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -63,40 +69,29 @@
       padding: 6px 10px; border-radius: 7px; transition: all 0.15s;
     }
     .nav-links a:hover, .nav-links a.active { color: var(--accent); background: var(--accent-soft); }
-    .theme-btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 6px 11px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
-    }
 
     .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
     /* Hero */
-    .hero { padding: 54px 0 40px; }
+    .hero { padding: 52px 0 40px; }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
       font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
       color: var(--accent); background: var(--accent-soft);
       padding: 5px 12px; border-radius: 999px; margin-bottom: 16px;
     }
-    .hero h1 { font-size: clamp(30px, 4.5vw, 44px); line-height: 1.15; margin-bottom: 14px; }
-    .hero p { font-size: 16px; color: var(--muted); max-width: 740px; margin-bottom: 24px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
-
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 18px; border-radius: 9px; font-size: 14px; font-weight: 600;
-      text-decoration: none; cursor: pointer; transition: all 0.15s; border: 1px solid transparent;
+    .hero h1 { font-size: clamp(32px, 4.5vw, 46px); line-height: 1.15; margin-bottom: 16px; }
+    .hero p {
+      font-size: 16px; color: var(--muted);
+      width: 100%; max-width: 100%; text-align: left;
+      margin-bottom: 32px; line-height: 1.7;
     }
-    .btn-primary { background: var(--accent); color: #ffffff; }
-    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
     .metrics-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     @media (max-width: 768px) { .metrics-strip { grid-template-columns: repeat(2, 1fr); } }
     .metric-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; box-shadow: var(--shadow);
+      padding: 18px; box-shadow: var(--shadow);
     }
     .metric-val { font-size: 22px; font-weight: 700; }
     .metric-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -130,131 +125,97 @@
     }
     .tag-gold { background: var(--gold-soft); color: var(--gold); }
 
+    /* Bottom Action Bar */
+    .bottom-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+      padding: 36px 0; border-top: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 9px; font-size: 14px; font-weight: 600;
+      text-decoration: none; cursor: pointer; transition: all 0.15s; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Footer + Theme Toggle */
     footer {
-      border-top: 1px solid var(--border); padding: 28px 0; text-align: center;
-      font-size: 13px; color: var(--muted); margin-top: 20px;
+      border-top: 1px solid var(--border); padding: 28px 0 36px; text-align: center;
+      font-size: 13px; color: var(--muted);
     }
     footer a { color: var(--accent); text-decoration: none; }
-    /* Mobile Optimization */
-    html, body { overflow-x: hidden; max-width: 100%; }
+    .theme-wrap { margin-top: 14px; }
+    .theme-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+      transition: border-color 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
 
+    /* Mobile Optimization */
     @media (max-width: 640px) {
       .contact-banner-inner {
-        padding: 8px 14px;
-        justify-content: center;
-        text-align: center;
-        font-size: 11.5px;
-        gap: 6px;
+        padding: 6px 12px; justify-content: center; text-align: center;
+        font-size: 11px; gap: 4px;
       }
-      .contact-items {
-        justify-content: center;
-        gap: 10px 14px;
-      }
-      .nav-inner {
-        flex-direction: column;
-        padding: 12px 14px;
-        gap: 10px;
-      }
-      .nav-links {
-        width: 100%;
-        justify-content: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .nav-links a {
-        font-size: 13px;
-        padding: 6px 10px;
-      }
-      .container {
-        padding-left: 16px;
-        padding-right: 16px;
-      }
-      .hero {
-        padding: 30px 0 28px;
-      }
-      .hero h1 {
-        font-size: 28px;
-      }
-      .hero p {
-        font-size: 14.5px;
-      }
-      .hero-actions, .actions {
-        flex-direction: column;
-        gap: 10px;
-      }
-      .btn, .btn-outline {
-        width: 100%;
-        justify-content: center;
-        text-align: center;
-      }
-      .metrics-strip, .poc-stats {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-      .metric-box, .poc-stat {
-        padding: 12px;
-      }
-      .metric-val {
-        font-size: 19px;
-      }
-      section {
-        padding: 30px 0;
-      }
-      .sec-head h1, .sec-head h2 {
-        font-size: 24px;
-      }
-      .card, .poc-box, .blog-card {
-        padding: 18px 16px;
-      }
-      .role-head {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-      }
+      .contact-items { justify-content: center; gap: 6px 12px; }
+      .banner-loc { display: none; }
+      .nav-inner { flex-direction: column; padding: 10px 14px; gap: 8px; }
+      .nav-links { width: 100%; justify-content: center; gap: 8px; flex-wrap: wrap; }
+      .nav-links a { font-size: 13px; padding: 5px 10px; }
+      .container { padding-left: 16px; padding-right: 16px; }
+      .hero { padding: 28px 0 26px; }
+      .hero h1 { font-size: 28px; }
+      .hero p { font-size: 14.5px; margin-bottom: 24px; }
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .metric-box { padding: 12px; }
+      .metric-val { font-size: 19px; }
+      section { padding: 28px 0; }
+      .sec-head h2 { font-size: 23px; }
+      .card { padding: 18px 16px; }
+      .role-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .bottom-actions { flex-direction: column; padding: 28px 0; }
+      .btn { width: 100%; }
     }
   </style>
 </head>
 <body>
 
-  <!-- COMMON CONTACT BANNER -->
-  <div class="contact-banner">
-    <div class="contact-banner-inner">
-      <div class="contact-items">
-        <span>📧 <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a></span>
-        <span>📞 <a href="tel:+916360713831">+91 63607 13831</a></span>
-        <span>💼 <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">linkedin.com/in/naveen-ramdurg</a></span>
-      </div>
-      <div>Bengaluru, India &bull; Chartered Accountant (ICAI)</div>
-    </div>
-  </div>
-
-  <!-- NAVIGATION -->
-  <nav>
-    <div class="nav-inner">
-      <a href="index.html" class="brand serif">Naveen Ramdurg<span>, CA</span></a>
-      <div class="nav-links">
-        <a href="index.html" class="active">Resume</a>
-        <a href="case-study.html">Case Study</a>
-        <a href="blog.html">Blog</a>
-        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+  <!-- FIXED TOP HEADER -->
+  <header class="site-header">
+    <div class="contact-banner">
+      <div class="contact-banner-inner">
+        <div class="contact-items">
+          <span>📧 <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a></span>
+          <span>📞 <a href="tel:+916360713831">+91 63607 13831</a></span>
+          <span>💼 <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">linkedin.com/in/naveen-ramdurg</a></span>
+        </div>
+        <div class="banner-loc">Bengaluru, India &bull; Chartered Accountant (ICAI)</div>
       </div>
     </div>
-  </nav>
+    <nav>
+      <div class="nav-inner">
+        <a href="index.html" class="brand serif">Naveen Ramdurg, <span>CA</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="active">Resume</a>
+          <a href="case-study.html">Case Study</a>
+          <a href="blog.html">Blog</a>
+        </div>
+      </div>
+    </nav>
+  </header>
 
   <main class="container">
 
     <!-- HERO -->
-    <header class="hero">
+    <div class="hero">
       <div class="eyebrow">Chartered Accountant &bull; FP&A &bull; Business Finance &bull; AI</div>
-      <h1 class="serif">Driving capital allocation, SaaS unit economics, and AI-native finance.</h1>
+      <h1 class="serif">Building AI-native finance.</h1>
       <p>
         Chartered Accountant with 5+ years of experience across FP&A and Business Finance managing $25M to $400M P&L portfolios, architecting long-range financial models, and building Gemini-powered financial automation workflows.
       </p>
-      <div class="hero-actions">
-        <a href="Naveen_Ramdurg_Finance.pdf" target="_blank" class="btn btn-primary">📄 Download Resume (PDF)</a>
-        <a href="case-study.html" class="btn btn-outline">🚀 View Financial Modeling Case Study &rarr;</a>
-        <a href="blog.html" class="btn btn-outline">✍️ Read My Blog</a>
-      </div>
 
       <div class="metrics-strip">
         <div class="metric-box">
@@ -274,7 +235,7 @@
           <div class="metric-lbl">Saved via AI Finance Workflows</div>
         </div>
       </div>
-    </header>
+    </div>
 
     <!-- 1. PROFESSIONAL EXPERIENCE -->
     <section id="experience">
@@ -407,26 +368,46 @@
       </div>
     </section>
 
+    <!-- BOTTOM ACTION BUTTONS -->
+    <div class="bottom-actions">
+      <a href="Naveen_Ramdurg_Finance.pdf" target="_blank" class="btn btn-primary">📄 Download Resume (PDF)</a>
+      <a href="case-study.html" class="btn btn-outline">🚀 View Financial Modeling Case Study &rarr;</a>
+      <a href="blog.html" class="btn btn-outline">✍️ Read My Blog</a>
+    </div>
+
   </main>
 
   <footer>
     <div class="container">
-      &copy; <span id="yr"></span> Naveen Ramdurg, CA &bull;
-      <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a> &bull;
-      <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">LinkedIn</a>
+      <div>
+        &copy; <span id="yr"></span> Naveen Ramdurg, CA &bull;
+        <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a> &bull;
+        <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">LinkedIn</a>
+      </div>
+      <div class="theme-wrap">
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Switch to Light Mode</button>
+      </div>
     </div>
   </footer>
 
   <script>
     document.getElementById('yr').textContent = new Date().getFullYear();
-    function toggleTheme() {
-      const html = document.documentElement;
-      const isDark = html.getAttribute('data-theme') === 'dark';
-      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-      document.getElementById('themeBtn').textContent = isDark ? '🌙 Dark' : '☀️ Light';
-      localStorage.setItem('theme', isDark ? 'light' : 'dark');
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtn').textContent =
+        theme === 'dark' ? '☀️ Switch to Light Mode' : '🌙 Switch to Dark Mode';
     }
-    if (localStorage.getItem('theme') === 'dark') toggleTheme();
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', next);
+      applyTheme(next);
+    }
+
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    applyTheme(savedTheme);
   </script>
 </body>
 </html>
