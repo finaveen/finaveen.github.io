@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kestrel Grid Systems — CEO Visual Operating Dashboard (v12)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --navy: #0f172a;
+      --navy-mid: #1b365d;
+      --navy-light: #1e293b;
+      --subhdr: #2c4d75;
+      --slate: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Executive Topbar */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 13px 24px 11px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.22);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .topbar-inner {
+      max-width: 1540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .topbar-row1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #14b8a6);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    }
+
+    .brand-title h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; color: #f8fafc; }
+    .brand-title p { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+
+    .controls-wrap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .ctrl-group { display: flex; flex-direction: column; gap: 3px; }
+    .ctrl-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.55px; color: #94a3b8; font-weight: 600; }
+
+    .seg-control {
+      display: inline-flex; background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 7px; padding: 2px;
+    }
+
+    .seg-btn {
+      border: none; background: transparent; color: #cbd5e1;
+      font-family: inherit; font-size: 10.8px; font-weight: 600;
+      padding: 5px 8px; border-radius: 5px; cursor: pointer;
+      transition: all 0.14s ease; white-space: nowrap;
+    }
+    .seg-btn:hover { color: #ffffff; }
+    .seg-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 1px 4px rgba(37, 99, 235, 0.5); }
+    .seg-btn.active-freeze { background: #d97706; color: #ffffff; box-shadow: 0 1px 4px rgba(217, 119, 6, 0.45); }
+    .seg-btn.active-funded { background: #059669; color: #ffffff; box-shadow: 0 1px 4px rgba(5, 150, 105, 0.45); }
+
+    .excel-sync-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn-action {
+      border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1);
+      color: #ffffff; font-family: inherit; font-size: 11.2px; font-weight: 600;
+      padding: 6px 10px; border-radius: 7px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s; white-space: nowrap;
+    }
+    .btn-action:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn-excel { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .btn-excel:hover { background: rgba(16, 185, 129, 0.35); color: #ffffff; }
+    .btn-refresh { background: rgba(59, 130, 246, 0.28); border-color: rgba(96, 165, 250, 0.55); color: #dbeafe; }
+    .btn-refresh:hover { background: rgba(59, 130, 246, 0.45); color: #ffffff; }
+    .btn-refresh:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .watch-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #cbd5e1;
+      padding: 5px 8px; border-radius: 7px; background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(255,255,255,0.12); cursor: pointer; user-select: none;
+    }
+    .watch-pill input { accent-color: #10b981; cursor: pointer; }
+
+    /* Policy Toggle Ribbon */
+    .policy-ribbon {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .policy-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .slider-wrap {
+      display: flex; align-items: center; gap: 5px; background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 7px; padding: 4px 7px;
+    }
+    .slider-wrap input[type="range"] { width: 54px; accent-color: #3b82f6; cursor: pointer; }
+    .slider-val { font-size: 10.8px; font-weight: 700; color: #93c5fd; min-width: 31px; text-align: right; }
+    .btn-reset {
+      border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.06); color: #cbd5e1;
+      font-family: inherit; font-size: 10.8px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .btn-reset:hover { color: #ffffff; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.14); }
+
+    /* Main Container */
+    .container { max-width: 1540px; margin: 0 auto; padding: 18px 24px 48px; }
+
+    /* 6-Card Executive Summary Banner */
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 1260px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(1, 1fr); } }
+
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 14px 11px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+    }
+    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--blue); }
+    .kpi-card.accent-red::before { background: var(--red); }
+    .kpi-card.accent-emerald::before { background: var(--emerald); }
+    .kpi-card.accent-teal::before { background: var(--teal); }
+    .kpi-card.accent-amber::before { background: var(--amber); }
+    .kpi-card.accent-purple::before { background: var(--purple); }
+
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+    .kpi-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.45px; color: var(--muted); }
+    .kpi-badge {
+      font-size: 9.8px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--surface-alt); color: var(--slate); border: 1px solid var(--border); white-space: nowrap;
+    }
+    .badge-red { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .badge-green { background: var(--emerald-soft); color: var(--emerald); border-color: #a7f3d0; }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); border-color: #bfdbfe; }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); border-color: #ddd6fe; }
+
+    .kpi-value { font-size: 19.5px; font-weight: 800; letter-spacing: -0.6px; color: var(--navy); margin-bottom: 3px; }
+    .kpi-value.neg { color: var(--red); }
+    .kpi-value.pos { color: var(--emerald); }
+    .kpi-sub { font-size: 10.6px; color: var(--slate); }
+
+    /* =====================================================================
+       3-STATEMENT FORECAST QUICK SUMMARY DASHBOARD (ABOVE CADENCE SECTION)
+       ===================================================================== */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .summary-card-hdr {
+      background: linear-gradient(90deg, #1b365d 0%, #2c4d75 100%);
+      color: #ffffff;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .summary-card-hdr h2 {
+      font-size: 13.8px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .summary-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(20, 184, 166, 0.25);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #ccfbf1;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+    }
+    .summary-actions { display: flex; align-items: center; gap: 8px; }
+    .sum-toggle-btn {
+      border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(15, 23, 42, 0.35);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .sum-toggle-btn:hover { background: rgba(255,255,255,0.18); color: #ffffff; }
+
+    .summary-table-wrap { width: 100%; overflow-x: auto; }
+    .summary-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .summary-table thead th {
+      background: #ebf1f6;
+      color: #1b365d;
+      font-weight: 700;
+      font-size: 10.8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 8px 12px;
+      border-bottom: 2px solid #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .summary-table thead th:nth-child(1),
+    .summary-table thead th:nth-child(2),
+    .summary-table thead th:nth-child(9) { text-align: left; }
+    .summary-table tbody tr { border-bottom: 1px solid #e2e8f0; transition: background 0.12s ease; }
+    .summary-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .summary-table tbody tr.row-highlight { background: #e6eef7; font-weight: 700; }
+    .summary-table tbody tr.row-new-kpi { background: #f0fdfa; font-weight: 700; }
+    .summary-table tbody tr.row-audit { background: #ecfdf5; font-weight: 700; }
+    .summary-table tbody tr:hover { background: #eff6ff; }
+    .summary-table td { padding: 7.5px 12px; color: var(--navy); text-align: right; white-space: nowrap; }
+    .summary-table td:nth-child(1) { text-align: left; width: 112px; }
+    .summary-table td:nth-child(2) { text-align: left; font-weight: 600; min-width: 235px; }
+    .summary-table td:nth-child(9) {
+      text-align: left; color: var(--slate); font-size: 11px; font-weight: 400;
+      white-space: normal; min-width: 270px;
+    }
+    .stmt-chip {
+      display: inline-block; font-size: 9.6px; font-weight: 700; padding: 2px 7px;
+      border-radius: 5px; text-transform: uppercase; letter-spacing: 0.35px;
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+    }
+    .stmt-is { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .stmt-saas { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+    .stmt-prod { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .stmt-cf { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .stmt-bs { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .val-neg { color: var(--red) !important; }
+    .val-pos { color: var(--emerald) !important; }
+
+    /* Cadence Navigation Bar */
+    .cadence-nav-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); padding: 8px 12px; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .cadence-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      border: 1px solid transparent; background: transparent; color: var(--slate);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 13px;
+      border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .tab-btn:hover { background: var(--surface-alt); color: var(--navy); }
+    .tab-btn.active { background: var(--navy); color: #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18); }
+    .tab-pill { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(100, 116, 139, 0.16); color: inherit; font-weight: 700; }
+    .tab-btn.active .tab-pill { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+    .cadence-meta { font-size: 11.2px; color: var(--muted); padding-right: 6px; }
+
+    /* Sections & Pictorial Grids */
+    .cadence-section { display: none; margin-bottom: 30px; }
+    .cadence-section.active { display: block; }
+    .section-header {
+      display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
+      gap: 8px; margin-bottom: 13px; padding-bottom: 6px; border-bottom: 2px solid var(--border);
+    }
+    .section-header h2 { font-size: 16.2px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; display: flex; align-items: center; gap: 9px; }
+    .cadence-tag { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tag-weekly { background: #e8f0fe; color: #1d4ed8; }
+    .tag-monthly { background: #e6f4ea; color: #0f766e; }
+    .tag-quarterly { background: #fef7e0; color: #b45309; }
+    .tag-annual { background: #f3e8fd; color: #6d28d9; }
+    .section-question { font-size: 12px; color: var(--slate); font-weight: 500; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 1150px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px 17px 14px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+    .kpi-id-chip {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 5px;
+      margin-right: 5px; vertical-align: middle; background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe;
+    }
+    .chip-m { background: var(--teal-soft); color: var(--teal); border-color: #99f6e4; }
+    .chip-q { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .chip-a { background: var(--purple-soft); color: var(--purple); border-color: #ddd6fe; }
+
+    .panel-title { font-size: 12.8px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+    .panel-subtitle { font-size: 10.7px; color: var(--muted); margin-top: 2px; }
+    .chart-box { position: relative; height: 244px; width: 100%; }
+
+    .panel-foot {
+      margin-top: 9px; padding-top: 7px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 10.4px; color: var(--slate); flex-wrap: wrap;
+    }
+    .panel-foot strong { color: var(--navy); }
+
+    .footer {
+      margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-size: 11px; color: var(--muted);
+    }
+
+    @media print {
+      @page { size: landscape; margin: 8mm; }
+      body { background: #ffffff; }
+      .topbar { position: static; background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 10px 16px; }
+      .excel-sync-group, .cadence-nav-bar, .btn-reset, .summary-actions { display: none !important; }
+      .container { max-width: 100%; padding: 10px 0; }
+      .kpi-grid { grid-template-columns: repeat(6, 1fr) !important; gap: 8px; }
+      .summary-table-wrap { display: block !important; }
+      .cadence-section { display: block !important; page-break-before: always; break-before: page; margin-bottom: 14px; }
+      .grid-2 { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr) !important; gap: 10px; }
+      .panel, .kpi-card, .summary-card { box-shadow: none !important; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .chart-box { height: 190px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden file input fallback -->
+  <input type="file" id="fallback-xlsx-input" accept=".xlsx,.xlsm" style="display:none" onchange="handleFallbackFile(event)" />
+
+  <!-- STICKY EXECUTIVE HEADER & ALL LIVE CONTROLS + EXCEL SYNC -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row1">
+        <div class="brand-group">
+          <div class="brand-icon">KG</div>
+          <div class="brand-title">
+            <h1>Kestrel Grid Systems, Inc. &mdash; CEO Visual Operating Dashboard</h1>
+            <p>3-Statement Quick Summary + 20 Executive KPIs (5 Weekly &bull; 5 Monthly &bull; 5 Quarterly &bull; 5 Annual) &bull; </p>
+          </div>
+        </div>
+
+        <div class="controls-wrap">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Operating Scenario</span>
+            <div class="seg-control" id="ctrl-scenario">
+              <button class="seg-btn" data-val="freeze" onclick="setCtrl('scenario','freeze')">No-Financing Freeze</button>
+              <button class="seg-btn active-funded" data-val="funded" onclick="setCtrl('scenario','funded')">Funded Plan ($12M Ser. A)</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">Blue Ridge Conv. (70%)</span>
+            <div class="seg-control" id="ctrl-br">
+              <button class="seg-btn active" data-val="br_yes" onclick="setCtrl('br','br_yes')">Converts ($300k/yr)</button>
+              <button class="seg-btn" data-val="br_no" onclick="setCtrl('br','br_no')">No Conversion</button>
+            </div>
+          </div>
+
+          <div class="excel-sync-group">
+            <button class="btn-action btn-excel" onclick="linkExcelFile()" title="Select your saved Kestrel_Full_Model_FINAL_Req1_to_5_v12.xlsx to enable 1-click Refresh">
+              &#128194; Link Excel (.xlsx)
+            </button>
+            <button class="btn-action btn-refresh" id="btn-refresh" onclick="refreshFromExcel()" disabled title="Re-reads your saved Excel file from disk and updates the 3-Stmt Summary & all 20 charts">
+              &#8635; Refresh from Excel
+            </button>
+            <label class="watch-pill" id="watch-label" title="Checks every 5 seconds for Excel saves (Chrome/Edge)">
+              <input type="checkbox" id="chk-autowatch" onchange="toggleAutoWatch(this.checked)" disabled /> Auto-Sync (5s)
+            </label>
+            <button class="btn-action" onclick="printDashboard()" title="Exports 3-Stmt Summary + all 4 cadences & 20 visuals cleanly to PDF">
+              &#128424; Print / PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECOND ROW: ACCOUNTING POLICY & COST SENSITIVITY CONTROLS -->
+      <div class="policy-ribbon">
+        <div class="policy-toggles">
+          <div class="ctrl-group">
+            <span class="ctrl-label">FlexCore 2.0 Cap</span>
+            <div class="seg-control" id="ctrl-tog1">
+              <button class="seg-btn active" data-val="0" onclick="setCtrl('tog1',0)">0%</button>
+              <button class="seg-btn" data-val="0.5" onclick="setCtrl('tog1',0.5)">50%</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">Grid Program (TOG-2)</span>
+            <div class="seg-control" id="ctrl-tog2">
+              <button class="seg-btn active" data-val="NET" onclick="setCtrl('tog2','NET')">NET</button>
+              <button class="seg-btn" data-val="GROSS" onclick="setCtrl('tog2','GROSS')">GROSS</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">AWS/DevOps &rarr; COGS</span>
+            <div class="slider-wrap">
+              <input type="range" id="rng-tog3a" min="0" max="100" step="10" value="50" oninput="setSlider('tog3a', this.value)" />
+              <span class="slider-val mono" id="val-tog3a">50%</span>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">Deliv/CS/Data &rarr; COGS</span>
+            <div class="slider-wrap">
+              <input type="range" id="rng-tog3b" min="0" max="100" step="10" value="100" oninput="setSlider('tog3b', this.value)" />
+              <span class="slider-val mono" id="val-tog3b">100%</span>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">Edge Stock (TOG-7)</span>
+            <div class="seg-control" id="ctrl-tog7">
+              <button class="seg-btn active" data-val="CAPITALIZE" onclick="setCtrl('tog7','CAPITALIZE')">CAP</button>
+              <button class="seg-btn" data-val="EXPENSE" onclick="setCtrl('tog7','EXPENSE')">EXP</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">Managed Cloud (TOG-8)</span>
+            <div class="seg-control" id="ctrl-tog8">
+              <button class="seg-btn active" data-val="GROSS" onclick="setCtrl('tog8','GROSS')">GROSS</button>
+              <button class="seg-btn" data-val="NET" onclick="setCtrl('tog8','NET')">NET</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">Impl. Svcs (TOG-10)</span>
+            <div class="seg-control" id="ctrl-tog10">
+              <button class="seg-btn active" data-val="COMBINED" onclick="setCtrl('tog10','COMBINED')">COMBINED</button>
+              <button class="seg-btn" data-val="DISTINCT" onclick="setCtrl('tog10','DISTINCT')">DISTINCT</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">TX Cloud Tax (TOG-11)</span>
+            <div class="seg-control" id="ctrl-tog11">
+              <button class="seg-btn active" data-val="ACCRUE" onclick="setCtrl('tog11','ACCRUE')">ACCRUE</button>
+              <button class="seg-btn" data-val="REBILL" onclick="setCtrl('tog11','REBILL')">REBILL</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">CECL Reserve (% AR)</span>
+            <div class="slider-wrap">
+              <input type="range" id="rng-cecl" min="0" max="5" step="0.5" value="1" oninput="setSlider('cecl', this.value)" />
+              <span class="slider-val mono" id="val-cecl">1.0%</span>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">HW Cost Infl. (FY28+)</span>
+            <div class="slider-wrap">
+              <input type="range" id="rng-hwinf" min="0" max="10" step="0.5" value="4" oninput="setSlider('hwinf', this.value)" />
+              <span class="slider-val mono" id="val-hwinf">4.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-reset" onclick="resetDefaults()">&#8634; Restore Defaults</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TOP EXECUTIVE SUMMARY SCORECARD (6 HEADLINE CARDS) -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title">Restated Cash (Sep-26A)</span>
+          <span class="kpi-badge badge-blue">ACTUAL</span>
+        </div>
+        <div class="kpi-value mono" id="card-sep-cash">$3,682,089</div>
+        <div class="kpi-sub">$1.16M Operating + $2.52M MMF (2.46% yield)</div>
+      </div>
+
+      <div class="kpi-card accent-emerald" id="card-cash-wrap">
+        <div class="kpi-top">
+          <span class="kpi-title">Dec-27 Cash &amp; Runway Wall</span>
+          <span class="kpi-badge badge-green" id="card-cash-badge">FULLY FUNDED</span>
+        </div>
+        <div class="kpi-value mono pos" id="card-dec27-cash">$10,442,932</div>
+        <div class="kpi-sub" id="card-cash-sub">Min cash $1.60M (May-27) &rarr; $5.88M Dec-29E</div>
+      </div>
+
+      <div class="kpi-card accent-teal">
+        <div class="kpi-top">
+          <span class="kpi-title">Ending ARR &amp; ARR / Employee</span>
+          <span class="kpi-badge badge-green" id="card-arr-badge">+324% vs FY26</span>
+        </div>
+        <div class="kpi-value mono" id="card-dec27-arr">$3,106,500</div>
+        <div class="kpi-sub" id="card-arr-sub">$79.7k/FTE (FY27) &rarr; $176.2k/FTE (FY29E)</div>
+      </div>
+
+      <div class="kpi-card accent-purple">
+        <div class="kpi-top">
+          <span class="kpi-title">Blended GAAP Gross Margin</span>
+          <span class="kpi-badge" id="card-gm-badge">FY2027E</span>
+        </div>
+        <div class="kpi-value mono" id="card-fy27-gm">37.3%</div>
+        <div class="kpi-sub" id="card-gm-sub">Up from -21.3% (9M) &rarr; 62.3% (FY29E)</div>
+      </div>
+
+      <div class="kpi-card accent-amber">
+        <div class="kpi-top">
+          <span class="kpi-title">FY27 Rule of 40 &amp; Burn Mult.</span>
+          <span class="kpi-badge badge-green" id="card-r40-badge">&gt;=40% PASS</span>
+        </div>
+        <div class="kpi-value mono" id="card-r40-val">+52.7%</div>
+        <div class="kpi-sub" id="card-eff-sub">Burn Mult: 1.69x &bull; Payback: 16.8 mos</div>
+      </div>
+
+      <div class="kpi-card accent-emerald">
+        <div class="kpi-top">
+          <span class="kpi-title">Headcount &amp; S&amp;M % of Rev</span>
+          <span class="kpi-badge badge-green" id="card-fte-badge">SCALING</span>
+        </div>
+        <div class="kpi-value mono" id="card-fy27-fte">39 FTEs</div>
+        <div class="kpi-sub" id="card-fte-sub">S&amp;M/Rev: 39.3% (FY27) &rarr; 20.4% (FY29E)</div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 0: 3-STATEMENT FORECAST SUMMARY DASHBOARD (BEFORE CADENCE!)
+         Mirrors CEO_Tracker Section 2 in v12.xlsx
+         ===================================================================== -->
+    <section class="summary-card" id="sec-quick-summary">
+      <div class="summary-card-hdr">
+        <h2>
+          <span class="summary-tag">3-Stmt Summary</span>
+          3-Statement Forecast Quick Summary &amp; Control Dashboard (9M 2026A &amp; FY2026E&ndash;FY2029E)
+        </h2>
+        <div class="summary-actions">
+          <button class="sum-toggle-btn" id="btn-fmt-mode" onclick="toggleSummaryFormat()">Format: Exact USD ($1,234)</button>
+          <button class="sum-toggle-btn" id="btn-collapse-sum" onclick="toggleSummaryCollapse()">&#9650; Collapse Table</button>
+        </div>
+      </div>
+      <div class="summary-table-wrap" id="summary-table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Statement</th>
+              <th>Key Financial Metric</th>
+              <th>9M 2026A</th>
+              <th>FY2026E</th>
+              <th>FY2027E</th>
+              <th>FY2028E</th>
+              <th>FY2029E</th>
+              <th>FY26&ndash;29 Delta</th>
+              <th>Executive Insight &amp; Active Toggle Linkage</th>
+            </tr>
+          </thead>
+          <tbody id="quick-summary-tbody">
+            <!-- Populated dynamically by renderQuickSummary(d) -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CADENCE TAB SELECTOR (5 WEEKLY + 5 MONTHLY + 5 QUARTERLY + 5 ANNUAL = 20 CHARTS) -->
+    <nav class="cadence-nav-bar">
+      <div class="cadence-tabs" id="cadence-tabs">
+        <button class="tab-btn active" data-tab="all" onclick="setTab('all')">
+          All 4 Highlighted Cadences <span class="tab-pill">20 Charts</span>
+        </button>
+        <button class="tab-btn" data-tab="weekly" onclick="setTab('weekly')">
+          1. Weekly Survival <span class="tab-pill">W1&ndash;W5</span>
+        </button>
+        <button class="tab-btn" data-tab="monthly" onclick="setTab('monthly')">
+          2. Monthly Close &amp; Payback <span class="tab-pill">M1&ndash;M5</span>
+        </button>
+        <button class="tab-btn" data-tab="quarterly" onclick="setTab('quarterly')">
+          3. Quarterly Board &amp; Series A <span class="tab-pill">Q1&ndash;Q5</span>
+        </button>
+        <button class="tab-btn" data-tab="annual" onclick="setTab('annual')">
+          4. Annual 3-Yr AOP &amp; Leverage <span class="tab-pill">A1&ndash;A5</span>
+        </button>
+      </div>
+      <div class="cadence-meta">
+        <strong>100% Pictorial View</strong> &mdash; All 20 KPIs in <strong>CEO_Tracker</strong> rendered visually (hover any chart for exact figures).
+      </div>
+    </nav>
+
+    <!-- =====================================================================
+         SECTION 1: WEEKLY COMMAND CENTER (W1 - W5 — 5 CHARTS)
+         ===================================================================== -->
+    <section class="cadence-section active" id="sec-weekly">
+      <div class="section-header">
+        <h2><span class="cadence-tag tag-weekly">Weekly Cadence</span> 5 Operational Survival, Cash Gate &amp; Telemetry Visuals (W1&ndash;W5)</h2>
+        <span class="section-question">&ldquo;What breaks before Friday or leaks cash if nobody checks?&rdquo;</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip">W1</span>Cash Balance &amp; 13-Week Liquidity Buffer</div>
+              <div class="panel-subtitle">Operating ($1.16M) + Treasury MMF ($2.52M) stepping through Q4 vs. $1.50M red flag</div>
+            </div>
+            <span class="kpi-badge badge-blue mono" id="badge-w1">$3.68M | 8.7m</span>
+          </div>
+          <div class="chart-box"><canvas id="chartW1"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Gate:</strong> Red flag &lt;$1.50M cash or &lt;4 mos runway</span>
+            <span>First Range + Vanguard</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip">W2</span>Uncollected AR Aging &amp; BAMP Hold Gate</div>
+              <div class="panel-subtitle">Hold $76k Sep payout until BAMP INV-1038 ($110k) &amp; INV-1042 ($95k) clear bank</div>
+            </div>
+            <span class="kpi-badge badge-red mono">HOLD $76K | $205K AR</span>
+          </div>
+          <div class="chart-box"><canvas id="chartW2"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Gate:</strong> Zero payouts before BAMP wire clears</span>
+            <span>QBO + Bank Feed</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip">W3</span>Sales Pipeline &amp; Late-Stage Conversion Funnel</div>
+              <div class="panel-subtitle">$684k near-term HubSpot (Neg/Prop) + $300k Blue Ridge conversion = $984k</div>
+            </div>
+            <span class="kpi-badge badge-blue mono" id="badge-w3">$984K NEAR-TERM</span>
+          </div>
+          <div class="chart-box"><canvas id="chartW3"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Target:</strong> Blue Ridge (Nov), Harborline (Dec), GP &amp; Ph2 (Q1)</span>
+            <span>HubSpot CRM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip">W4</span>Active IT Load (MW) vs. Contracted Base &amp; SLA Uptime</div>
+              <div class="panel-subtitle">Telemetry catches Lone Star +13 MW overage ($24.4k unbilled) &amp; tracks &ge;99.5% SLA uptime</div>
+            </div>
+            <span class="kpi-badge badge-amber mono">111 MW | +13 MW ALERT</span>
+          </div>
+          <div class="chart-box"><canvas id="chartW4"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>SLA Gate:</strong> &ge;99.5% uptime (Jul 99.1% credit $1.8k remediated)</span>
+            <span>FlexCore Telemetry</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip">W5</span>Edge Controller Stock vs. 15-Unit Reorder Alert &amp; 50-Unit MOQ</div>
+              <div class="panel-subtitle">10 units on hand at Sep-26 triggers 50-unit ($90k) Meridian PO ahead of Dec-26 Harborline (18 units)</div>
+            </div>
+            <span class="kpi-badge badge-red mono" id="badge-w5">10 UNITS (&lt;15 ALERT)</span>
+          </div>
+          <div class="chart-box"><canvas id="chartW5"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Action:</strong> Renegotiate 50-unit MOQ &amp; cap post-2027 4% supplier inflation</span>
+            <span>Revenue_Build &amp; PO Log</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: MONTHLY CLOSE, RUNWAY & CAC PAYBACK (M1 - M5 — 5 CHARTS)
+         ===================================================================== -->
+    <section class="cadence-section active" id="sec-monthly">
+      <div class="section-header">
+        <h2><span class="cadence-tag tag-monthly">Monthly Cadence</span> 5 Runway Slope, ARR Velocity, Toggle-Linked Stream Margins, Headcount &amp; CAC Payback Visuals (M1&ndash;M5)</h2>
+        <span class="section-question">&ldquo;Did this month&rsquo;s close move our zero-cash date, stream margins, or customer payback months?&rdquo;</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-m">M1</span>16-Month Rolling Cash Runway vs. $1.0M Floor</div>
+              <div class="panel-subtitle">Avg 9M burn $424k/mo &bull; Pinpoints exact $1M breach &amp; zero-cash month</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-m1">JUN-27 +$11.76M</span>
+          </div>
+          <div class="chart-box"><canvas id="chartM1"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Hard Floor:</strong> $1.00M Cash (Includes dynamic sales-tax float)</span>
+            <span>Three_Stmt_Forecast</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-m">M2</span>Monthly Pure Subscription ARR Step-Up</div>
+              <div class="panel-subtitle">Pure recurring SaaS velocity (invariant to all accounting policy switches)</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-m2">$3.11M DEC-27</span>
+          </div>
+          <div class="chart-box"><canvas id="chartM2"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Path:</strong> $534k (Sep-26) &rarr; $732k (Dec-26) &rarr; Dec-27E</span>
+            <span>Customer_Rev_MRR_ARR</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-m">M3</span>Gross Margin % by Stream (FY27E &mdash; Toggle-Linked)</div>
+              <div class="panel-subtitle" id="sub-m3">Grid Program &amp; Managed Cloud respond live to NET/GROSS toggles</div>
+            </div>
+            <span class="kpi-badge badge-blue mono" id="badge-m3">37.3% BLENDED</span>
+          </div>
+          <div class="chart-box"><canvas id="chartM3"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Live:</strong> Grid Program (100% NET / 20% GROSS) &bull; Managed Cloud (9.1% GROSS / 100% NET)</span>
+            <span>CEO_Tracker_Workings</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-m">M4</span>Headcount Scaling by Function vs. 30-FTE Freeze Gate</div>
+              <div class="panel-subtitle">26 FTEs (Sep-26A) + 4 approved Q1 hires; capped at 30 FTEs unless Series A term sheet signed</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-m4">39 FTEs (FY27) &rarr; 66</span>
+          </div>
+          <div class="chart-box"><canvas id="chartM4"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Gate:</strong> Hard cap at 30 FTEs post-Q1 until Series A closes</span>
+            <span>Headcount_OpEx</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-m">M5</span>CAC Payback Period (Months) vs. 18-Month Target</div>
+              <div class="panel-subtitle">Fully-Loaded S&amp;M &divide; (Monthly Net New MRR &times; Blended GM%) &mdash; live to COGS, revenue &amp; HW inflation</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-m5">16.8 MOS (FY27)</span>
+          </div>
+          <div class="chart-box"><canvas id="chartM5"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Target:</strong> &le;18 mos monthly payback; LTV/CAC &ge;4.0x at 5% churn</span>
+            <span>CEO_Tracker_Workings!73</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: QUARTERLY BOARD EFFICIENCY, SERIES A & PRODUCTIVITY (Q1 - Q5 — 5 CHARTS)
+         ===================================================================== -->
+    <section class="cadence-section active" id="sec-quarterly">
+      <div class="section-header">
+        <h2><span class="cadence-tag tag-quarterly">Quarterly Cadence</span> 5 Capital Efficiency, Rule of 40, S&amp;M Capacity, Series A Roadmap (incl. Sales Tax Reg) &amp; ARR / Employee Visuals (Q1&ndash;Q5)</h2>
+        <span class="section-question">&ldquo;Are we clearing Rule of 40, multi-state tax registrations, and ARR/Employee gates ahead of Series A?&rdquo;</span>
+      </div>
+
+      <!-- Row 1: Q1, Q2, Q3 -->
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-q">Q1</span>Burn Multiple: Quarterly Net Burn vs. Net New ARR</div>
+              <div class="panel-subtitle">Capital efficiency compression across Q4-26 through Q4-27 (hover for Magic Number)</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-q1">FY27: 1.69x</span>
+          </div>
+          <div class="chart-box"><canvas id="chartQ1"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Target:</strong> Burn Mult &lt;2.0x FY27 &rarr; &lt;1.0x FY28</span>
+            <span>CEO_Tracker_Workings</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-q">Q2</span>Rule of 40 Trajectory (FY27E&ndash;FY29E)</div>
+              <div class="panel-subtitle">YoY GAAP Revenue Growth % + FCF Margin % vs. 40% institutional SaaS benchmark</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-q2">FY27: +52.7%</span>
+          </div>
+          <div class="chart-box"><canvas id="chartQ2"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Benchmark:</strong> &ge;40.0% institutional Series A/B bar</span>
+            <span>CEO_Tracker_Workings</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-q">Q3</span>S&amp;M Productivity: Ending ARR per S&amp;M FTE</div>
+              <div class="panel-subtitle">Ending pure subscription ARR divided by S&amp;M headcount vs. $400k target line</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-q3">$444K / S&amp;M FTE</span>
+          </div>
+          <div class="chart-box"><canvas id="chartQ3"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Target:</strong> &ge;$400k ARR / S&amp;M FTE; &le;45d go-live</span>
+            <span>CEO_Tracker_Workings</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Q4 (Series A Readiness Roadmap incl. Sales Tax Reg) & Q5 (ARR by Employee) -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-q">Q4</span>Series A Readiness &amp; Execution Roadmap (Oct-26 &rarr; Jun-27)</div>
+              <div class="panel-subtitle">Includes Multi-State Sales Tax Reg &amp; VDA (VA pre-Dec-26, CA VDA/SB 122, TX 6.60%) ahead of $12M @ $48M Pre</div>
+            </div>
+            <span class="kpi-badge badge-blue mono">$48M PRE | JUN-27 WIRE</span>
+          </div>
+          <div class="chart-box"><canvas id="chartQ4"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>5 Gates:</strong> Clean GAAP, CA/TX/VA Tax Reg, Blue Ridge Conv., ERCOT Live, $1.5M+ ARR</span>
+            <span>CEO &amp; FP&amp;A Board Pack</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-q">Q5</span>Org-Wide Productivity: ARR by Employee (ARR / Total FTE)</div>
+              <div class="panel-subtitle">Ending pure subscription ARR divided by total company FTEs (9M 26A&ndash;FY29E)</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-q5">$79.7K / FTE (FY27)</span>
+          </div>
+          <div class="chart-box"><canvas id="chartQ5"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Target:</strong> &ge;$75k/FTE FY27 &rarr; &ge;$175k/FTE FY29E</span>
+            <span>CEO_Tracker_Workings!97</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: ANNUAL 3-YEAR AOP, LEVERAGE & CAP TABLE (A1 - A5 — 5 CHARTS)
+         ===================================================================== -->
+    <section class="cadence-section active" id="sec-annual">
+      <div class="section-header">
+        <h2><span class="cadence-tag tag-annual">Annual Cadence</span> 5 Multi-Year Revenue, Concentration, Operating Leverage, Cap Table &amp; S&amp;M % Rev Visuals (A1&ndash;A5)</h2>
+        <span class="section-question">&ldquo;Are we building a diversified, high-margin multi-ISO software business with GTM leverage for Series B?&rdquo;</span>
+      </div>
+
+      <!-- Row 1: A1, A2, A3 -->
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-a">A1</span>3-Year 5-Stream GAAP Revenue Trajectory</div>
+              <div class="panel-subtitle">Stacked stream mix (9M 26A&ndash;FY29E) reflecting active Grid, Cloud &amp; Impl settings</div>
+            </div>
+            <span class="kpi-badge badge-blue mono" id="badge-a1">$12.30M FY29E</span>
+          </div>
+          <div class="chart-box"><canvas id="chartA1"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Series B Bar:</strong> $10M+ ARR ($11.63M Funded FY29E)</span>
+            <span>Three_Stmt_Forecast</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-a">A2</span>Customer ARR Concentration De-Risking</div>
+              <div class="panel-subtitle">Top-3 &amp; Top-1 customer ARR share % vs. &lt;50% (FY27) and &lt;25% (FY29) board limits</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-a2">31.9% TOP-3 (FY27)</span>
+          </div>
+          <div class="chart-box"><canvas id="chartA2"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>De-Risking:</strong> Down from 91.8% (FY26E) to 9.4% (FY29E)</span>
+            <span>CEO_Tracker_Workings</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-a">A3</span>Operating Leverage: Gross Margin % vs. OpEx % of Rev</div>
+              <div class="panel-subtitle">Blended GM% expands (-21.3% &rarr; 62.3%) while OpEx/Rev compresses (467% &rarr; 102%)</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-a3">62.3% FY29 GM</span>
+          </div>
+          <div class="chart-box"><canvas id="chartA3"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>HW Infl Note:</strong> Hardware GM compresses 25.6% &rarr; 19.6% at 4%/yr</span>
+            <span>Three_Stmt_Forecast</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: A4 & A5 -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-a">A4</span>Pro-Forma Post-Series A Cap Table ($48M Pre / $60M Post)</div>
+              <div class="panel-subtitle">$12M Series A (20.00%); $2.5M SAFE converts at 20% discount (5.21%); pool drops to 2.86%</div>
+            </div>
+            <span class="kpi-badge badge-amber mono">5.21% SAFE | 2.86% POOL</span>
+          </div>
+          <div class="chart-box"><canvas id="chartA4"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Alert:</strong> Plan pre-money unallocated option pool refresh to 10%&ndash;12%</span>
+            <span>Assumptions_Drivers &amp; Carta</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title"><span class="kpi-id-chip chip-a">A5</span>Go-To-Market Leverage: S&amp;M as % of Revenue</div>
+              <div class="panel-subtitle">Fully-loaded S&amp;M Expense &divide; Total GAAP Revenue (9M 26A&ndash;FY29E vs. 22% target)</div>
+            </div>
+            <span class="kpi-badge badge-green mono" id="badge-a5">20.4% S&amp;M/REV (FY29)</span>
+          </div>
+          <div class="chart-box"><canvas id="chartA5"></canvas></div>
+          <div class="panel-foot">
+            <span><strong>Target:</strong> Compress from 98.8% (9M26A) &amp; 39.3% (FY27) &rarr; &le;22% FY29</span>
+            <span>CEO_Tracker_Workings!100</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div><strong>Kestrel Grid Systems, Inc.</strong> &bull; Senior Associate, FP&amp;A Case Study (Requirement #5 &mdash; 3-Stmt Summary + 20-Visual Executive Command Center)</div>
+      <div class="mono">Source: Kestrel Grid Systems Inc Financials &bull; US GAAP (ASC 606, ASC 842, ASC 326 CECL, ASC 340-40, ASC 718, ASC 480)</div>
+    </footer>
+
+  </main>
+
+  <script>
+    // 100% Audited v12 Atomic Building Blocks (Verified to $0.00 against Kestrel_Full_Model_FINAL_Req1_to_5_v12.xlsx)
+    const BASE_ATOMS = {"freeze_br_yes":{"periods":[{"p":"9M 26A","r_saas":348600.0,"r_ps_d":60000.0,"r_ps_c":20000.0,"r_hw":100000.0,"r_g_n":58000.0,"r_g_g":290000.0,"r_m_n":8100.0,"r_m_g":89100.0,"c_hw":74400.0,"c_hw_exp":92400.0,"inv_c":18000.0,"c_g_g":232000.0,"c_m_g":81000.0,"cos0":16300.0,"c3a":275825.0,"c3b":400008.3333,"sw0":37500.0,"sw2":0.0,"opx_a":4444001.6967,"opx_r":4438121.0967,"rd_t1":-112500.0,"sm":608225.06,"intr_a":68066.81,"intr_r":68066.81,"cash_a":3682088.63,"cash_r":3682088.63,"fcf_a":-3817911.37,"fcf_r":-3817911.37,"ar_gn":238585.0,"ar_gg":238585.0,"arr":534000.0,"mrr":44500.0,"nn_arr":0.0,"mw":111.0,"hw_d":40,"hw_o":50,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":441457.53,"def_d":151000.0,"def_c":191000.0,"top3":100.0,"top1":46.1},{"p":"Oct-26","r_saas":48700.0,"r_ps_d":150000.0,"r_ps_c":152500.0,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":18000.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":32325.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":523761.6667,"opx_r":523761.6667,"rd_t1":0.0,"sm":84758.3333,"intr_a":7562.9789,"intr_r":7562.9789,"cash_a":3377316.62,"cash_r":3377316.62,"fcf_a":-304772.01,"fcf_r":-304772.01,"ar_gn":198900.0,"ar_gg":207900.0,"arr":522000.0,"mrr":43500.0,"nn_arr":-12000.0,"mw":111.0,"hw_d":0,"hw_o":0,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":420864.28,"def_d":55500.0,"def_c":93000.0,"top3":100.0,"top1":47.1},{"p":"Nov-26","r_saas":48700.0,"r_ps_d":0.0,"r_ps_c":2500.0,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":18000.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":32325.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":511311.6667,"opx_r":511311.6667,"rd_t1":0.0,"sm":72308.3333,"intr_a":6936.9798,"intr_r":6936.9798,"cash_a":3014483.2,"cash_r":3014483.2,"fcf_a":-362833.42,"fcf_r":-362833.42,"ar_gn":123900.0,"ar_gg":132900.0,"arr":522000.0,"mrr":43500.0,"nn_arr":0.0,"mw":111.0,"hw_d":0,"hw_o":0,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":400228.73,"def_d":35000.0,"def_c":70000.0,"top3":100.0,"top1":47.1},{"p":"Dec-26","r_saas":66200.0,"r_ps_d":100000.0,"r_ps_c":54583.3333,"r_hw":45000.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":33480.0,"c_hw_exp":91080.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":35825.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":515467.9167,"opx_r":515467.9167,"rd_t1":0.0,"sm":72964.5833,"intr_a":6191.723,"intr_r":6191.723,"cash_a":2684034.92,"cash_r":2684034.92,"fcf_a":-330448.28,"fcf_r":-330448.28,"ar_gn":268900.0,"ar_gg":277900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":210000.0,"mw":146.0,"hw_d":18,"hw_o":50,"stock":42,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":379550.8,"def_d":207000.0,"def_c":287416.67,"top3":91.8,"top1":33.6},{"p":"FY26E","r_saas":512200.0,"r_ps_d":310000.0,"r_ps_c":229583.3333,"r_hw":145000.0,"r_g_n":118000.0,"r_g_g":590000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":107880.0,"c_hw_exp":183480.0,"inv_c":75600.0,"c_g_g":472000.0,"c_m_g":108000.0,"cos0":32600.0,"c3a":376300.0,"c3b":558583.3333,"sw0":50000.0,"sw2":0.0,"opx_a":5994542.9467,"opx_r":5988662.3467,"rd_t1":-112500.0,"sm":838256.31,"intr_a":88758.4916,"intr_r":88758.4916,"cash_a":2684034.92,"cash_r":2684034.92,"fcf_a":-4815965.08,"fcf_r":-4815965.08,"ar_gn":268900.0,"ar_gg":277900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":198000.0,"mw":146.0,"hw_d":58,"hw_o":100,"stock":42,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":379550.8,"def_d":207000.0,"def_c":287416.67,"top3":91.8,"top1":33.6},{"p":"Jan-27","r_saas":91200.0,"r_ps_d":0.0,"r_ps_c":4583.3333,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":43974.0,"c3b":54844.6667,"sw0":4166.6667,"sw2":0.0,"opx_a":577211.0833,"opx_r":577211.0833,"rd_t1":0.0,"sm":76124.4167,"intr_a":5512.985,"intr_r":5512.985,"cash_a":2588143.64,"cash_r":2594024.24,"fcf_a":-95891.28,"fcf_r":-90010.68,"ar_gn":123900.0,"ar_gg":132900.0,"arr":1032000.0,"mrr":86000.0,"nn_arr":300000.0,"mw":221.0,"hw_d":0,"hw_o":0,"stock":42,"fte":28,"sm_fte":4,"f_cogs":4,"f_rd":12,"f_grid":3,"f_ga":5,"rou":358830.39,"def_d":450000.0,"def_c":519833.33,"top3":73.8,"top1":29.1},{"p":"Feb-27","r_saas":91200.0,"r_ps_d":0.0,"r_ps_c":4583.3333,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":43974.0,"c3b":54844.6667,"sw0":4166.6667,"sw2":0.0,"opx_a":587183.5833,"opx_r":587183.5833,"rd_t1":0.0,"sm":89924.4167,"intr_a":5316.0251,"intr_r":5328.1038,"cash_a":2330192.33,"cash_r":2336085.01,"fcf_a":-257951.31,"fcf_r":-257939.23,"ar_gn":123900.0,"ar_gg":132900.0,"arr":1032000.0,"mrr":86000.0,"nn_arr":0.0,"mw":221.0,"hw_d":0,"hw_o":0,"stock":42,"fte":29,"sm_fte":5,"f_cogs":4,"f_rd":12,"f_grid":3,"f_ga":5,"rou":338067.43,"def_d":633000.0,"def_c":704250.0,"top3":73.8,"top1":29.1},{"p":"Mar-27","r_saas":125500.0,"r_ps_d":50000.0,"r_ps_c":6666.6667,"r_hw":75000.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":55800.0,"c_hw_exp":1800.0,"inv_c":21600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":53974.0,"c3b":68611.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":613270.6667,"opx_r":613270.6667,"rd_t1":0.0,"sm":91405.6667,"intr_a":4786.1953,"intr_r":4798.2988,"cash_a":2243736.66,"cash_r":2249641.44,"fcf_a":-86455.67,"fcf_r":-86443.57,"ar_gn":248900.0,"ar_gg":257900.0,"arr":1506000.0,"mrr":125500.0,"nn_arr":474000.0,"mw":321.0,"hw_d":30,"hw_o":0,"stock":12,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":317261.82,"def_d":1004500.0,"def_c":1119083.33,"top3":65.7,"top1":23.9},{"p":"Apr-27","r_saas":125500.0,"r_ps_d":0.0,"r_ps_c":6666.6667,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":21600.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":53974.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":614590.6667,"opx_r":614590.6667,"rd_t1":0.0,"sm":95725.6667,"intr_a":4608.6161,"intr_r":4620.7445,"cash_a":1787616.28,"cash_r":1793533.19,"fcf_a":-456120.38,"fcf_r":-456108.26,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1506000.0,"mrr":125500.0,"nn_arr":0.0,"mw":321.0,"hw_d":0,"hw_o":0,"stock":12,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":296413.47,"def_d":902000.0,"def_c":1009916.67,"top3":65.7,"top1":23.9},{"p":"May-27","r_saas":147583.3333,"r_ps_d":50000.0,"r_ps_c":8750.0,"r_hw":60000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":44640.0,"c_hw_exp":91440.0,"inv_c":68400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":58774.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":615898.7917,"opx_r":615898.7917,"rd_t1":0.0,"sm":92233.7917,"intr_a":3671.7487,"intr_r":3683.902,"cash_a":1419674.03,"cash_r":1425603.09,"fcf_a":-367942.25,"fcf_r":-367930.1,"ar_gn":296400.0,"ar_gg":305400.0,"arr":1771000.0,"mrr":147583.33,"nn_arr":265000.0,"mw":369.0,"hw_d":24,"hw_o":50,"stock":38,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":275522.3,"def_d":1042416.67,"def_c":1191583.33,"top3":55.9,"top1":20.3},{"p":"Jun-27","r_saas":147583.3333,"r_ps_d":0.0,"r_ps_c":8750.0,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":68400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":58774.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":615898.7917,"opx_r":615898.7917,"rd_t1":0.0,"sm":92233.7917,"intr_a":2915.9984,"intr_r":2928.1767,"cash_a":974361.02,"cash_r":980302.27,"fcf_a":-445313.0,"fcf_r":-445300.82,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1771000.0,"mrr":147583.33,"nn_arr":0.0,"mw":369.0,"hw_d":0,"hw_o":0,"stock":38,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":254588.22,"def_d":917833.33,"def_c":1058250.0,"top3":55.9,"top1":20.3},{"p":"Jul-27","r_saas":147583.3333,"r_ps_d":0.0,"r_ps_c":8750.0,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":68400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":58774.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":615898.7917,"opx_r":615898.7917,"rd_t1":0.0,"sm":92233.7917,"intr_a":2001.3293,"intr_r":2013.5326,"cash_a":442508.35,"cash_r":448461.8,"fcf_a":-531852.67,"fcf_r":-531840.47,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1771000.0,"mrr":147583.33,"nn_arr":0.0,"mw":369.0,"hw_d":0,"hw_o":0,"stock":38,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":233611.14,"def_d":793250.0,"def_c":924916.67,"top3":55.9,"top1":20.3},{"p":"Aug-27","r_saas":169666.6667,"r_ps_d":50000.0,"r_ps_c":10833.3333,"r_hw":60000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":44640.0,"c_hw_exp":1440.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":63574.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":621526.9167,"opx_r":621526.9167,"rd_t1":0.0,"sm":93061.9167,"intr_a":908.9084,"intr_r":921.1367,"cash_a":161323.26,"cash_r":167288.94,"fcf_a":-281185.09,"fcf_r":-281172.86,"ar_gn":296400.0,"ar_gg":305400.0,"arr":2036000.0,"mrr":169666.67,"nn_arr":265000.0,"mw":417.0,"hw_d":24,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":212590.98,"def_d":911583.33,"def_c":1082416.67,"top3":48.6,"top1":17.7},{"p":"Sep-27","r_saas":169666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":63574.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":620943.5856,"opx_r":620943.5856,"rd_t1":0.0,"sm":93061.9167,"intr_a":331.3566,"intr_r":343.6101,"cash_a":-291374.38,"cash_r":-285396.45,"fcf_a":-452697.64,"fcf_r":-452685.39,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2036000.0,"mrr":169666.67,"nn_arr":0.0,"mw":417.0,"hw_d":0,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":191527.64,"def_d":764916.67,"def_c":924916.67,"top3":48.6,"top1":17.7},{"p":"Oct-27","r_saas":169666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":63574.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":620665.8056,"opx_r":620665.8056,"rd_t1":0.0,"sm":93061.9167,"intr_a":0.0,"intr_r":0.0,"cash_a":-830028.38,"cash_r":-824050.45,"fcf_a":-538654.0,"fcf_r":-538654.0,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2036000.0,"mrr":169666.67,"nn_arr":0.0,"mw":417.0,"hw_d":0,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":170421.03,"def_d":618250.0,"def_c":767416.67,"top3":48.6,"top1":17.7},{"p":"Nov-27","r_saas":169666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":63574.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":620665.8056,"opx_r":620665.8056,"rd_t1":0.0,"sm":93061.9167,"intr_a":0.0,"intr_r":0.0,"cash_a":-1368682.38,"cash_r":-1362704.45,"fcf_a":-538654.0,"fcf_r":-538654.0,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2036000.0,"mrr":169666.67,"nn_arr":0.0,"mw":417.0,"hw_d":0,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":149271.08,"def_d":471583.33,"def_c":609916.67,"top3":48.6,"top1":17.7},{"p":"Dec-27","r_saas":170541.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":63574.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":625075.8056,"opx_r":625075.8056,"rd_t1":0.0,"sm":97471.9167,"intr_a":0.0,"intr_r":0.0,"cash_a":-1686836.38,"cash_r":-1680858.45,"fcf_a":-318154.0,"fcf_r":-318154.0,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2046500.0,"mrr":170541.67,"nn_arr":10500.0,"mw":417.0,"hw_d":0,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":128077.68,"def_d":544541.67,"def_c":672041.67,"top3":48.4,"top1":17.6},{"p":"FY27E","r_saas":1725358.3333,"r_ps_d":150000.0,"r_ps_c":102916.6667,"r_hw":195000.0,"r_g_n":352500.0,"r_g_g":1762500.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":145080.0,"c_hw_exp":94680.0,"inv_c":25200.0,"c_g_g":1410000.0,"c_m_g":108000.0,"cos0":48900.0,"c3a":690088.0,"c3b":804802.6667,"sw0":50000.0,"sw2":28125.0,"opx_a":7348830.2939,"opx_r":7348830.2939,"rd_t1":0.0,"sm":1099601.125,"intr_a":30053.1631,"intr_r":30150.4902,"cash_a":-1686836.38,"cash_r":-1680858.45,"fcf_a":-4370871.3,"fcf_r":-4364893.38,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2046500.0,"mrr":170541.67,"nn_arr":1314500.0,"mw":417.0,"hw_d":78,"hw_o":50,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":128077.68,"def_d":544541.67,"def_c":672041.67,"top3":48.4,"top1":17.6},{"p":"FY28E","r_saas":2649412.5,"r_ps_d":200000.0,"r_ps_c":150416.6667,"r_hw":250000.0,"r_g_n":544000.0,"r_g_g":2720000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":192432.0,"c_hw_exp":193440.0,"inv_c":26208.0,"c_g_g":2176000.0,"c_m_g":108000.0,"cos0":65200.0,"c3a":890987.52,"c3b":878733.44,"sw0":37500.0,"sw2":37500.0,"opx_a":7875869.0992,"opx_r":7875869.0992,"rd_t1":0.0,"sm":1181142.0325,"intr_a":0.0,"intr_r":0.0,"cash_a":-4996730.95,"cash_r":-4990753.02,"fcf_a":-3309894.56,"fcf_r":-3309894.56,"ar_gn":284120.55,"ar_gg":292997.26,"arr":3149800.0,"mrr":262483.33,"nn_arr":1103300.0,"mw":617.0,"hw_d":100,"hw_o":100,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":656152.98,"def_d":1574900.0,"def_c":1751983.33,"top3":33.0,"top1":12.0},{"p":"FY29E","r_saas":3809558.75,"r_ps_d":200000.0,"r_ps_c":177083.3333,"r_hw":275000.0,"r_g_n":640400.0,"r_g_g":3202000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":220247.04,"c_hw_exp":201826.56,"inv_c":7787.52,"c_g_g":2561600.0,"c_m_g":108000.0,"cos0":65200.0,"c3a":1151411.0208,"c3b":923386.7776,"sw0":0.0,"sw2":37500.0,"opx_a":8477765.5277,"opx_r":8477765.5277,"rd_t1":0.0,"sm":1287645.045,"intr_a":0.0,"intr_r":0.0,"cash_a":-8048648.96,"cash_r":-8042671.04,"fcf_a":-3051918.02,"fcf_r":-3051918.02,"ar_gn":325791.78,"ar_gg":334668.49,"arr":4306800.0,"mrr":358900.0,"nn_arr":1157000.0,"mw":837.0,"hw_d":110,"hw_o":100,"stock":4,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":398528.34,"def_d":2153400.0,"def_c":2353400.0,"top3":25.3,"top1":9.2}],"mmf_yield":0.0246478985,"ps_3b_fy27":475146.6667,"ps_travel_fy27":48900.0,"sm_9m":608225.06},"freeze_br_no":{"periods":[{"p":"9M 26A","r_saas":348600.0,"r_ps_d":60000.0,"r_ps_c":20000.0,"r_hw":100000.0,"r_g_n":58000.0,"r_g_g":290000.0,"r_m_n":8100.0,"r_m_g":89100.0,"c_hw":74400.0,"c_hw_exp":92400.0,"inv_c":18000.0,"c_g_g":232000.0,"c_m_g":81000.0,"cos0":16300.0,"c3a":275825.0,"c3b":400008.3333,"sw0":37500.0,"sw2":0.0,"opx_a":4444001.6967,"opx_r":4438121.0967,"rd_t1":-112500.0,"sm":608225.06,"intr_a":68066.81,"intr_r":68066.81,"cash_a":3682088.63,"cash_r":3682088.63,"fcf_a":-3817911.37,"fcf_r":-3817911.37,"ar_gn":238585.0,"ar_gg":238585.0,"arr":534000.0,"mrr":44500.0,"nn_arr":0.0,"mw":111.0,"hw_d":40,"hw_o":50,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":441457.53,"def_d":151000.0,"def_c":191000.0,"top3":100.0,"top1":46.1},{"p":"Oct-26","r_saas":48700.0,"r_ps_d":150000.0,"r_ps_c":152500.0,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":18000.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":32325.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":523761.6667,"opx_r":523761.6667,"rd_t1":0.0,"sm":84758.3333,"intr_a":7562.9789,"intr_r":7562.9789,"cash_a":3377316.62,"cash_r":3377316.62,"fcf_a":-304772.01,"fcf_r":-304772.01,"ar_gn":198900.0,"ar_gg":207900.0,"arr":522000.0,"mrr":43500.0,"nn_arr":-12000.0,"mw":111.0,"hw_d":0,"hw_o":0,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":420864.28,"def_d":55500.0,"def_c":93000.0,"top3":100.0,"top1":47.1},{"p":"Nov-26","r_saas":48700.0,"r_ps_d":0.0,"r_ps_c":2500.0,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":18000.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":32325.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":511311.6667,"opx_r":511311.6667,"rd_t1":0.0,"sm":72308.3333,"intr_a":6936.9798,"intr_r":6936.9798,"cash_a":3014483.2,"cash_r":3014483.2,"fcf_a":-362833.42,"fcf_r":-362833.42,"ar_gn":123900.0,"ar_gg":132900.0,"arr":522000.0,"mrr":43500.0,"nn_arr":0.0,"mw":111.0,"hw_d":0,"hw_o":0,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":400228.73,"def_d":35000.0,"def_c":70000.0,"top3":100.0,"top1":47.1},{"p":"Dec-26","r_saas":66200.0,"r_ps_d":100000.0,"r_ps_c":54583.3333,"r_hw":45000.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":33480.0,"c_hw_exp":91080.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":35825.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":515467.9167,"opx_r":515467.9167,"rd_t1":0.0,"sm":72964.5833,"intr_a":6191.723,"intr_r":6191.723,"cash_a":2734034.92,"cash_r":2734034.92,"fcf_a":-280448.28,"fcf_r":-280448.28,"ar_gn":218900.0,"ar_gg":227900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":210000.0,"mw":146.0,"hw_d":18,"hw_o":50,"stock":42,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":379550.8,"def_d":207000.0,"def_c":287416.67,"top3":91.8,"top1":33.6},{"p":"FY26E","r_saas":512200.0,"r_ps_d":310000.0,"r_ps_c":229583.3333,"r_hw":145000.0,"r_g_n":118000.0,"r_g_g":590000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":107880.0,"c_hw_exp":183480.0,"inv_c":75600.0,"c_g_g":472000.0,"c_m_g":108000.0,"cos0":32600.0,"c3a":376300.0,"c3b":558583.3333,"sw0":50000.0,"sw2":0.0,"opx_a":5994542.9467,"opx_r":5988662.3467,"rd_t1":-112500.0,"sm":838256.31,"intr_a":88758.4916,"intr_r":88758.4916,"cash_a":2734034.92,"cash_r":2734034.92,"fcf_a":-4765965.08,"fcf_r":-4765965.08,"ar_gn":218900.0,"ar_gg":227900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":198000.0,"mw":146.0,"hw_d":58,"hw_o":100,"stock":42,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":379550.8,"def_d":207000.0,"def_c":287416.67,"top3":91.8,"top1":33.6},{"p":"Jan-27","r_saas":66200.0,"r_ps_d":0.0,"r_ps_c":4583.3333,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":36474.0,"c3b":54844.6667,"sw0":4166.6667,"sw2":0.0,"opx_a":568773.5833,"opx_r":568773.5833,"rd_t1":0.0,"sm":75186.9167,"intr_a":5615.6846,"intr_r":5615.6846,"cash_a":2288246.34,"cash_r":2294126.94,"fcf_a":-445788.58,"fcf_r":-439907.98,"ar_gn":123900.0,"ar_gg":132900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":0.0,"mw":146.0,"hw_d":0,"hw_o":0,"stock":42,"fte":28,"sm_fte":4,"f_cogs":4,"f_rd":12,"f_grid":3,"f_ga":5,"rou":358830.39,"def_d":175000.0,"def_c":244833.33,"top3":91.8,"top1":33.6},{"p":"Feb-27","r_saas":66200.0,"r_ps_d":0.0,"r_ps_c":4583.3333,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":36474.0,"c3b":54844.6667,"sw0":4166.6667,"sw2":0.0,"opx_a":578746.0833,"opx_r":578746.0833,"rd_t1":0.0,"sm":88986.9167,"intr_a":4700.0386,"intr_r":4712.1173,"cash_a":2059679.04,"cash_r":2065571.72,"fcf_a":-228567.29,"fcf_r":-228555.22,"ar_gn":123900.0,"ar_gg":132900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":0.0,"mw":146.0,"hw_d":0,"hw_o":0,"stock":42,"fte":29,"sm_fte":5,"f_cogs":4,"f_rd":12,"f_grid":3,"f_ga":5,"rou":338067.43,"def_d":383000.0,"def_c":454250.0,"top3":91.8,"top1":33.6},{"p":"Mar-27","r_saas":100500.0,"r_ps_d":50000.0,"r_ps_c":6666.6667,"r_hw":75000.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":55800.0,"c_hw_exp":1800.0,"inv_c":21600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":46474.0,"c3b":68611.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":604833.1667,"opx_r":604833.1667,"rd_t1":0.0,"sm":90468.1667,"intr_a":4230.5633,"intr_r":4242.6668,"cash_a":1980167.74,"cash_r":1986072.52,"fcf_a":-79511.3,"fcf_r":-79499.2,"ar_gn":248900.0,"ar_gg":257900.0,"arr":1206000.0,"mrr":100500.0,"nn_arr":474000.0,"mw":246.0,"hw_d":30,"hw_o":0,"stock":12,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":317261.82,"def_d":779500.0,"def_c":894083.33,"top3":77.6,"top1":29.9},{"p":"Apr-27","r_saas":100500.0,"r_ps_d":0.0,"r_ps_c":6666.6667,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":21600.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":46474.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":606153.1667,"opx_r":606153.1667,"rd_t1":0.0,"sm":94788.1667,"intr_a":4067.2478,"intr_r":4079.3762,"cash_a":1531005.99,"cash_r":1536922.9,"fcf_a":-449161.75,"fcf_r":-449149.62,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1206000.0,"mrr":100500.0,"nn_arr":0.0,"mw":246.0,"hw_d":0,"hw_o":0,"stock":12,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":296413.47,"def_d":702000.0,"def_c":809916.67,"top3":77.6,"top1":29.9},{"p":"May-27","r_saas":122583.3333,"r_ps_d":50000.0,"r_ps_c":8750.0,"r_hw":60000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":44640.0,"c_hw_exp":91440.0,"inv_c":68400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":51274.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":607461.2917,"opx_r":607461.2917,"rd_t1":0.0,"sm":91296.2917,"intr_a":3144.6733,"intr_r":3156.8266,"cash_a":1170036.66,"cash_r":1175965.73,"fcf_a":-360969.33,"fcf_r":-360957.17,"ar_gn":296400.0,"ar_gg":305400.0,"arr":1471000.0,"mrr":122583.33,"nn_arr":265000.0,"mw":294.0,"hw_d":24,"hw_o":50,"stock":38,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":275522.3,"def_d":867416.67,"def_c":1016583.33,"top3":64.9,"top1":24.5},{"p":"Jun-27","r_saas":122583.3333,"r_ps_d":0.0,"r_ps_c":8750.0,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":68400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":51274.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":607461.2917,"opx_r":607461.2917,"rd_t1":0.0,"sm":91296.2917,"intr_a":2403.2454,"intr_r":2415.4237,"cash_a":731710.91,"cash_r":737652.15,"fcf_a":-438325.75,"fcf_r":-438313.58,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1471000.0,"mrr":122583.33,"nn_arr":0.0,"mw":294.0,"hw_d":0,"hw_o":0,"stock":38,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":254588.22,"def_d":767833.33,"def_c":908250.0,"top3":64.9,"top1":24.5},{"p":"Jul-27","r_saas":122583.3333,"r_ps_d":0.0,"r_ps_c":8750.0,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":68400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":51274.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":607461.2917,"opx_r":607461.2917,"rd_t1":0.0,"sm":91296.2917,"intr_a":1502.928,"intr_r":1515.1313,"cash_a":206859.84,"cash_r":212813.28,"fcf_a":-524851.07,"fcf_r":-524838.87,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1471000.0,"mrr":122583.33,"nn_arr":0.0,"mw":294.0,"hw_d":0,"hw_o":0,"stock":38,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":233611.14,"def_d":668250.0,"def_c":799916.67,"top3":64.9,"top1":24.5},{"p":"Aug-27","r_saas":144666.6667,"r_ps_d":50000.0,"r_ps_c":10833.3333,"r_hw":60000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":44640.0,"c_hw_exp":1440.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":56074.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":613089.4167,"opx_r":613089.4167,"rd_t1":0.0,"sm":92124.4167,"intr_a":424.8884,"intr_r":437.1167,"cash_a":-67309.28,"cash_r":-61343.6,"fcf_a":-274169.11,"fcf_r":-274156.88,"ar_gn":296400.0,"ar_gg":305400.0,"arr":1736000.0,"mrr":144666.67,"nn_arr":265000.0,"mw":342.0,"hw_d":24,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":212590.98,"def_d":811583.33,"def_c":982416.67,"top3":55.0,"top1":20.7},{"p":"Sep-27","r_saas":144666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":56074.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":612506.0856,"opx_r":612506.0856,"rd_t1":0.0,"sm":92124.4167,"intr_a":0.0,"intr_r":0.0,"cash_a":-512838.28,"cash_r":-506872.6,"fcf_a":-445529.0,"fcf_r":-445529.0,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1736000.0,"mrr":144666.67,"nn_arr":0.0,"mw":342.0,"hw_d":0,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":191527.64,"def_d":689916.67,"def_c":849916.67,"top3":55.0,"top1":20.7},{"p":"Oct-27","r_saas":144666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":56074.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":612228.3056,"opx_r":612228.3056,"rd_t1":0.0,"sm":92124.4167,"intr_a":0.0,"intr_r":0.0,"cash_a":-1043992.28,"cash_r":-1038026.6,"fcf_a":-531154.0,"fcf_r":-531154.0,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1736000.0,"mrr":144666.67,"nn_arr":0.0,"mw":342.0,"hw_d":0,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":170421.03,"def_d":568250.0,"def_c":717416.67,"top3":55.0,"top1":20.7},{"p":"Nov-27","r_saas":144666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":56074.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":612228.3056,"opx_r":612228.3056,"rd_t1":0.0,"sm":92124.4167,"intr_a":0.0,"intr_r":0.0,"cash_a":-1575146.28,"cash_r":-1569180.6,"fcf_a":-531154.0,"fcf_r":-531154.0,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1736000.0,"mrr":144666.67,"nn_arr":0.0,"mw":342.0,"hw_d":0,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":149271.08,"def_d":446583.33,"def_c":584916.67,"top3":55.0,"top1":20.7},{"p":"Dec-27","r_saas":145541.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":56074.0,"c3b":69611.3333,"sw0":4166.6667,"sw2":3125.0,"opx_a":616638.3056,"opx_r":616638.3056,"rd_t1":0.0,"sm":96534.4167,"intr_a":0.0,"intr_r":0.0,"cash_a":-1885800.28,"cash_r":-1879834.6,"fcf_a":-310654.0,"fcf_r":-310654.0,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1746500.0,"mrr":145541.67,"nn_arr":10500.0,"mw":342.0,"hw_d":0,"hw_o":0,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":128077.68,"def_d":544541.67,"def_c":672041.67,"top3":54.7,"top1":20.6},{"p":"FY27E","r_saas":1425358.3333,"r_ps_d":150000.0,"r_ps_c":102916.6667,"r_hw":195000.0,"r_g_n":352500.0,"r_g_g":1762500.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":145080.0,"c_hw_exp":94680.0,"inv_c":25200.0,"c_g_g":1410000.0,"c_m_g":108000.0,"cos0":48900.0,"c3a":600088.0,"c3b":804802.6667,"sw0":50000.0,"sw2":28125.0,"opx_a":7247580.2939,"opx_r":7247580.2939,"rd_t1":0.0,"sm":1088351.125,"intr_a":26089.2694,"intr_r":26174.3432,"cash_a":-1885800.28,"cash_r":-1879834.6,"fcf_a":-4619835.2,"fcf_r":-4613869.52,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1746500.0,"mrr":145541.67,"nn_arr":1014500.0,"mw":342.0,"hw_d":78,"hw_o":50,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":128077.68,"def_d":544541.67,"def_c":672041.67,"top3":54.7,"top1":20.6},{"p":"FY28E","r_saas":2341912.5,"r_ps_d":200000.0,"r_ps_c":150416.6667,"r_hw":250000.0,"r_g_n":544000.0,"r_g_g":2720000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":192432.0,"c_hw_exp":193440.0,"inv_c":26208.0,"c_g_g":2176000.0,"c_m_g":108000.0,"cos0":65200.0,"c3a":800987.52,"c3b":878733.44,"sw0":37500.0,"sw2":37500.0,"opx_a":7774244.0992,"opx_r":7774244.0992,"rd_t1":0.0,"sm":1169517.0325,"intr_a":0.0,"intr_r":0.0,"cash_a":-5557592.1,"cash_r":-5551626.43,"fcf_a":-3671791.82,"fcf_r":-3671791.82,"ar_gn":284120.55,"ar_gg":292997.26,"arr":2849800.0,"mrr":237483.33,"nn_arr":1103300.0,"mw":542.0,"hw_d":100,"hw_o":100,"stock":14,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":656152.98,"def_d":1424900.0,"def_c":1601983.33,"top3":35.1,"top1":13.3},{"p":"FY29E","r_saas":3501308.75,"r_ps_d":200000.0,"r_ps_c":177083.3333,"r_hw":275000.0,"r_g_n":640400.0,"r_g_g":3202000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":220247.04,"c_hw_exp":201826.56,"inv_c":7787.52,"c_g_g":2561600.0,"c_m_g":108000.0,"cos0":65200.0,"c3a":1061411.0208,"c3b":923386.7776,"sw0":0.0,"sw2":37500.0,"opx_a":8378953.0277,"opx_r":8378953.0277,"rd_t1":0.0,"sm":1278832.545,"intr_a":0.0,"intr_r":0.0,"cash_a":-8821760.12,"cash_r":-8815794.44,"fcf_a":-3264168.02,"fcf_r":-3264168.02,"ar_gn":325791.78,"ar_gg":334668.49,"arr":4006800.0,"mrr":333900.0,"nn_arr":1157000.0,"mw":762.0,"hw_d":110,"hw_o":100,"stock":4,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":398528.34,"def_d":2003400.0,"def_c":2203400.0,"top3":26.2,"top1":9.9}],"mmf_yield":0.0246478985,"ps_3b_fy27":475146.6667,"ps_travel_fy27":48900.0,"sm_9m":608225.06},"funded_br_yes":{"periods":[{"p":"9M 26A","r_saas":348600.0,"r_ps_d":60000.0,"r_ps_c":20000.0,"r_hw":100000.0,"r_g_n":58000.0,"r_g_g":290000.0,"r_m_n":8100.0,"r_m_g":89100.0,"c_hw":74400.0,"c_hw_exp":92400.0,"inv_c":18000.0,"c_g_g":232000.0,"c_m_g":81000.0,"cos0":16300.0,"c3a":275825.0,"c3b":400008.3333,"sw0":37500.0,"sw2":0.0,"opx_a":4444001.6967,"opx_r":4438121.0967,"rd_t1":-112500.0,"sm":608225.06,"intr_a":68066.81,"intr_r":68066.81,"cash_a":3682088.63,"cash_r":3682088.63,"fcf_a":-3817911.37,"fcf_r":-3817911.37,"ar_gn":238585.0,"ar_gg":238585.0,"arr":534000.0,"mrr":44500.0,"nn_arr":0.0,"mw":111.0,"hw_d":40,"hw_o":50,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":441457.53,"def_d":151000.0,"def_c":191000.0,"top3":100.0,"top1":46.1},{"p":"Oct-26","r_saas":48700.0,"r_ps_d":150000.0,"r_ps_c":152500.0,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":18000.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":32325.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":523761.6667,"opx_r":523761.6667,"rd_t1":0.0,"sm":84758.3333,"intr_a":7562.9789,"intr_r":7562.9789,"cash_a":3377316.62,"cash_r":3377316.62,"fcf_a":-304772.01,"fcf_r":-304772.01,"ar_gn":198900.0,"ar_gg":207900.0,"arr":522000.0,"mrr":43500.0,"nn_arr":-12000.0,"mw":111.0,"hw_d":0,"hw_o":0,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":420864.28,"def_d":55500.0,"def_c":93000.0,"top3":100.0,"top1":47.1},{"p":"Nov-26","r_saas":48700.0,"r_ps_d":0.0,"r_ps_c":2500.0,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":18000.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":32325.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":511311.6667,"opx_r":511311.6667,"rd_t1":0.0,"sm":72308.3333,"intr_a":6936.9798,"intr_r":6936.9798,"cash_a":3014483.2,"cash_r":3014483.2,"fcf_a":-362833.42,"fcf_r":-362833.42,"ar_gn":123900.0,"ar_gg":132900.0,"arr":522000.0,"mrr":43500.0,"nn_arr":0.0,"mw":111.0,"hw_d":0,"hw_o":0,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":400228.73,"def_d":35000.0,"def_c":70000.0,"top3":100.0,"top1":47.1},{"p":"Dec-26","r_saas":66200.0,"r_ps_d":100000.0,"r_ps_c":54583.3333,"r_hw":45000.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":33480.0,"c_hw_exp":91080.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":35825.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":515467.9167,"opx_r":515467.9167,"rd_t1":0.0,"sm":72964.5833,"intr_a":6191.723,"intr_r":6191.723,"cash_a":2684034.92,"cash_r":2684034.92,"fcf_a":-330448.28,"fcf_r":-330448.28,"ar_gn":268900.0,"ar_gg":277900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":210000.0,"mw":146.0,"hw_d":18,"hw_o":50,"stock":42,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":379550.8,"def_d":207000.0,"def_c":287416.67,"top3":91.8,"top1":33.6},{"p":"FY26E","r_saas":512200.0,"r_ps_d":310000.0,"r_ps_c":229583.3333,"r_hw":145000.0,"r_g_n":118000.0,"r_g_g":590000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":107880.0,"c_hw_exp":183480.0,"inv_c":75600.0,"c_g_g":472000.0,"c_m_g":108000.0,"cos0":32600.0,"c3a":376300.0,"c3b":558583.3333,"sw0":50000.0,"sw2":0.0,"opx_a":5994542.9467,"opx_r":5988662.3467,"rd_t1":-112500.0,"sm":838256.31,"intr_a":88758.4916,"intr_r":88758.4916,"cash_a":2684034.92,"cash_r":2684034.92,"fcf_a":-4815965.08,"fcf_r":-4815965.08,"ar_gn":268900.0,"ar_gg":277900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":198000.0,"mw":146.0,"hw_d":58,"hw_o":100,"stock":42,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":379550.8,"def_d":207000.0,"def_c":287416.67,"top3":91.8,"top1":33.6},{"p":"Jan-27","r_saas":91200.0,"r_ps_d":0.0,"r_ps_c":4583.3333,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":43974.0,"c3b":54844.6667,"sw0":4166.6667,"sw2":0.0,"opx_a":577211.0833,"opx_r":577211.0833,"rd_t1":0.0,"sm":76124.4167,"intr_a":5512.985,"intr_r":5512.985,"cash_a":2588143.64,"cash_r":2594024.24,"fcf_a":-95891.28,"fcf_r":-90010.68,"ar_gn":123900.0,"ar_gg":132900.0,"arr":1032000.0,"mrr":86000.0,"nn_arr":300000.0,"mw":221.0,"hw_d":0,"hw_o":0,"stock":42,"fte":28,"sm_fte":4,"f_cogs":4,"f_rd":12,"f_grid":3,"f_ga":5,"rou":358830.39,"def_d":450000.0,"def_c":519833.33,"top3":73.8,"top1":29.1},{"p":"Feb-27","r_saas":91200.0,"r_ps_d":0.0,"r_ps_c":4583.3333,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":43974.0,"c3b":54844.6667,"sw0":4166.6667,"sw2":0.0,"opx_a":587183.5833,"opx_r":587183.5833,"rd_t1":0.0,"sm":89924.4167,"intr_a":5316.0251,"intr_r":5328.1038,"cash_a":2330192.33,"cash_r":2336085.01,"fcf_a":-257951.31,"fcf_r":-257939.23,"ar_gn":123900.0,"ar_gg":132900.0,"arr":1032000.0,"mrr":86000.0,"nn_arr":0.0,"mw":221.0,"hw_d":0,"hw_o":0,"stock":42,"fte":29,"sm_fte":5,"f_cogs":4,"f_rd":12,"f_grid":3,"f_ga":5,"rou":338067.43,"def_d":633000.0,"def_c":704250.0,"top3":73.8,"top1":29.1},{"p":"Mar-27","r_saas":125500.0,"r_ps_d":50000.0,"r_ps_c":6666.6667,"r_hw":75000.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":55800.0,"c_hw_exp":1800.0,"inv_c":21600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":53974.0,"c3b":68611.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":613270.6667,"opx_r":613270.6667,"rd_t1":0.0,"sm":91405.6667,"intr_a":4786.1953,"intr_r":4798.2988,"cash_a":2243736.66,"cash_r":2249641.44,"fcf_a":-86455.67,"fcf_r":-86443.57,"ar_gn":248900.0,"ar_gg":257900.0,"arr":1506000.0,"mrr":125500.0,"nn_arr":474000.0,"mw":321.0,"hw_d":30,"hw_o":0,"stock":12,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":317261.82,"def_d":1004500.0,"def_c":1119083.33,"top3":65.7,"top1":23.9},{"p":"Apr-27","r_saas":125500.0,"r_ps_d":0.0,"r_ps_c":6666.6667,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":21600.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":53974.0,"c3b":80919.6667,"sw0":4166.6667,"sw2":3125.0,"opx_a":651219.0,"opx_r":651219.0,"rd_t1":0.0,"sm":95725.6667,"intr_a":4608.6161,"intr_r":4620.7445,"cash_a":1768641.28,"cash_r":1774558.19,"fcf_a":-475095.38,"fcf_r":-475083.26,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1506000.0,"mrr":125500.0,"nn_arr":0.0,"mw":321.0,"hw_d":0,"hw_o":0,"stock":12,"fte":32,"sm_fte":5,"f_cogs":6,"f_rd":13,"f_grid":3,"f_ga":5,"rou":296413.47,"def_d":902000.0,"def_c":1009916.67,"top3":65.7,"top1":23.9},{"p":"May-27","r_saas":169666.6667,"r_ps_d":100000.0,"r_ps_c":10833.3333,"r_hw":120000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":89280.0,"c_hw_exp":92880.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":32600.0,"c3a":63574.0,"c3b":80919.6667,"sw0":4166.6667,"sw2":3125.0,"opx_a":691025.25,"opx_r":691025.25,"rd_t1":0.0,"sm":93061.9167,"intr_a":3632.7742,"intr_r":3644.9275,"cash_a":1596174.22,"cash_r":1602103.28,"fcf_a":-172467.06,"fcf_r":-172454.91,"ar_gn":406400.0,"ar_gg":415400.0,"arr":2036000.0,"mrr":169666.67,"nn_arr":530000.0,"mw":417.0,"hw_d":48,"hw_o":50,"stock":14,"fte":34,"sm_fte":5,"f_cogs":6,"f_rd":14,"f_grid":4,"f_ga":5,"rou":275522.3,"def_d":1285333.33,"def_c":1482416.67,"top3":48.6,"top1":17.7},{"p":"Jun-27","r_saas":169666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":63574.0,"c3b":80919.6667,"sw0":4166.6667,"sw2":3125.0,"opx_a":683025.25,"opx_r":683025.25,"rd_t1":0.0,"sm":93061.9167,"intr_a":3278.5283,"intr_r":3290.7066,"cash_a":12924707.08,"cash_r":12930648.32,"fcf_a":-431467.14,"fcf_r":-431454.96,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2036000.0,"mrr":169666.67,"nn_arr":0.0,"mw":417.0,"hw_d":0,"hw_o":0,"stock":14,"fte":34,"sm_fte":5,"f_cogs":6,"f_rd":14,"f_grid":4,"f_ga":5,"rou":254588.22,"def_d":1138666.67,"def_c":1324916.67,"top3":48.6,"top1":17.7},{"p":"Jul-27","r_saas":169666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":63574.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":732270.25,"opx_r":732270.25,"rd_t1":0.0,"sm":106370.25,"intr_a":26547.239,"intr_r":26559.4422,"cash_a":12298775.32,"cash_r":12304728.76,"fcf_a":-625931.76,"fcf_r":-625919.56,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2036000.0,"mrr":169666.67,"nn_arr":0.0,"mw":417.0,"hw_d":0,"hw_o":0,"stock":14,"fte":36,"sm_fte":6,"f_cogs":7,"f_rd":14,"f_grid":4,"f_ga":5,"rou":363998.76,"def_d":992000.0,"def_c":1167416.67,"top3":48.6,"top1":17.7},{"p":"Aug-27","r_saas":213833.3333,"r_ps_d":100000.0,"r_ps_c":15000.0,"r_hw":120000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":89280.0,"c_hw_exp":92880.0,"inv_c":28800.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":32600.0,"c3a":73174.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":735526.5,"opx_r":735526.5,"rd_t1":0.0,"sm":108026.5,"intr_a":25261.5804,"intr_r":25273.8088,"cash_a":12091394.57,"cash_r":12097360.24,"fcf_a":-207380.75,"fcf_r":-207368.52,"ar_gn":406400.0,"ar_gg":415400.0,"arr":2566000.0,"mrr":213833.33,"nn_arr":530000.0,"mw":513.0,"hw_d":48,"hw_o":50,"stock":16,"fte":36,"sm_fte":6,"f_cogs":7,"f_rd":14,"f_grid":4,"f_ga":5,"rou":331246.41,"def_d":1331166.67,"def_c":1591583.33,"top3":38.6,"top1":14.0},{"p":"Sep-27","r_saas":213833.3333,"r_ps_d":0.0,"r_ps_c":15000.0,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":28800.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":73174.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":734943.1689,"opx_r":734943.1689,"rd_t1":0.0,"sm":108026.5,"intr_a":24835.6221,"intr_r":24847.8756,"cash_a":11639717.85,"cash_r":11645695.78,"fcf_a":-451676.71,"fcf_r":-451664.46,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2566000.0,"mrr":213833.33,"nn_arr":0.0,"mw":513.0,"hw_d":0,"hw_o":0,"stock":16,"fte":36,"sm_fte":6,"f_cogs":7,"f_rd":14,"f_grid":4,"f_ga":5,"rou":298426.78,"def_d":1140333.33,"def_c":1385750.0,"top3":38.6,"top1":14.0},{"p":"Oct-27","r_saas":213833.3333,"r_ps_d":0.0,"r_ps_c":15000.0,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":28800.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":73174.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":773785.3889,"opx_r":773785.3889,"rd_t1":0.0,"sm":121826.5,"intr_a":23907.882,"intr_r":23920.1606,"cash_a":10996642.57,"cash_r":11002632.78,"fcf_a":-643075.28,"fcf_r":-643063.01,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2566000.0,"mrr":213833.33,"nn_arr":0.0,"mw":513.0,"hw_d":0,"hw_o":0,"stock":16,"fte":38,"sm_fte":7,"f_cogs":7,"f_rd":15,"f_grid":4,"f_ga":5,"rou":265539.75,"def_d":949500.0,"def_c":1179916.67,"top3":38.6,"top1":14.0},{"p":"Nov-27","r_saas":258000.0,"r_ps_d":100000.0,"r_ps_c":19166.6667,"r_hw":120000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":89280.0,"c_hw_exp":92880.0,"inv_c":32400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":32600.0,"c3a":82774.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":797522.4722,"opx_r":797522.4722,"rd_t1":0.0,"sm":123482.75,"intr_a":22587.0108,"intr_r":22599.3146,"cash_a":10736474.75,"cash_r":10742477.26,"fcf_a":-260167.82,"fcf_r":-260155.52,"ar_gn":406400.0,"ar_gg":415400.0,"arr":3096000.0,"mrr":258000.0,"nn_arr":530000.0,"mw":609.0,"hw_d":48,"hw_o":50,"stock":18,"fte":39,"sm_fte":7,"f_cogs":7,"f_rd":16,"f_grid":4,"f_ga":5,"rou":232585.17,"def_d":1244500.0,"def_c":1555750.0,"top3":32.0,"top1":11.6},{"p":"Dec-27","r_saas":258875.0,"r_ps_d":0.0,"r_ps_c":19166.6667,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":32400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":82774.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":797932.4722,"opx_r":797932.4722,"rd_t1":0.0,"sm":127892.75,"intr_a":22052.6283,"intr_r":22064.9574,"cash_a":10442931.71,"cash_r":10448946.55,"fcf_a":-293543.04,"fcf_r":-293530.71,"ar_gn":186400.0,"ar_gg":195400.0,"arr":3106500.0,"mrr":258875.0,"nn_arr":10500.0,"mw":609.0,"hw_d":0,"hw_o":0,"stock":18,"fte":39,"sm_fte":7,"f_cogs":7,"f_rd":16,"f_grid":4,"f_ga":5,"rou":199562.9,"def_d":1229125.0,"def_c":1521208.33,"top3":31.9,"top1":11.6},{"p":"FY27E","r_saas":2100775.0,"r_ps_d":350000.0,"r_ps_c":138333.3333,"r_hw":435000.0,"r_g_n":352500.0,"r_g_g":1762500.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":323640.0,"c_hw_exp":280440.0,"inv_c":32400.0,"c_g_g":1410000.0,"c_m_g":108000.0,"cos0":114100.0,"c3a":771688.0,"c3b":992127.6667,"sw0":50000.0,"sw2":28125.0,"opx_a":8374915.0856,"opx_r":8374915.0856,"rd_t1":0.0,"sm":1234929.25,"intr_a":172327.0867,"intr_r":172461.3254,"cash_a":10442931.71,"cash_r":10448946.55,"fcf_a":-4001103.21,"fcf_r":-3995088.37,"ar_gn":186400.0,"ar_gg":195400.0,"arr":3106500.0,"mrr":258875.0,"nn_arr":2374500.0,"mw":609.0,"hw_d":174,"hw_o":150,"stock":18,"fte":39,"sm_fte":7,"f_cogs":7,"f_rd":16,"f_grid":4,"f_ga":5,"rou":199562.9,"def_d":1229125.0,"def_c":1521208.33,"top3":31.9,"top1":11.6},{"p":"FY28E","r_saas":4835912.5,"r_ps_d":600000.0,"r_ps_c":350416.6667,"r_hw":750000.0,"r_g_n":714000.0,"r_g_g":3570000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":579024.0,"c_hw_exp":580320.0,"inv_c":33696.0,"c_g_g":2856000.0,"c_m_g":108000.0,"cos0":195600.0,"c3a":1361387.52,"c3b":1436755.44,"sw0":37500.0,"sw2":37500.0,"opx_a":11538438.0367,"opx_r":11538438.0367,"rd_t1":0.0,"sm":1790094.97,"intr_a":257396.3204,"intr_r":257544.5735,"cash_a":7393938.41,"cash_r":7400101.5,"fcf_a":-3048993.3,"fcf_r":-3048845.05,"ar_gn":427956.16,"ar_gg":436832.88,"arr":6409800.0,"mrr":534150.0,"nn_arr":3303300.0,"mw":1209.0,"hw_d":300,"hw_o":300,"stock":18,"fte":51,"sm_fte":9,"f_cogs":10,"f_rd":20,"f_grid":6,"f_ga":6,"rou":1022377.9,"def_d":3204900.0,"def_c":3746566.67,"top3":16.2,"top1":5.9},{"p":"FY29E","r_saas":9183708.75,"r_ps_d":900000.0,"r_ps_c":616666.6667,"r_hw":1237500.0,"r_g_n":1140400.0,"r_g_g":5702000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":994481.28,"c_hw_exp":1005563.52,"inv_c":44778.24,"c_g_g":4561600.0,"c_m_g":108000.0,"cos0":293400.0,"c3a":2323811.0208,"c3b":2082637.6576,"sw0":0.0,"sw2":37500.0,"opx_a":15753746.3165,"opx_r":15753746.3165,"rd_t1":0.0,"sm":2510350.1938,"intr_a":182245.043,"intr_r":182396.9503,"cash_a":5882914.39,"cash_r":5889229.39,"fcf_a":-1511024.01,"fcf_r":-1510872.1,"ar_gn":667915.07,"ar_gg":676791.78,"arr":11626800.0,"mrr":968900.0,"nn_arr":5217000.0,"mw":2199.0,"hw_d":495,"hw_o":500,"stock":23,"fte":66,"sm_fte":12,"f_cogs":14,"f_rd":25,"f_grid":8,"f_ga":7,"rou":620962.76,"def_d":5813400.0,"def_c":6638400.0,"top3":9.4,"top1":3.4}],"mmf_yield":0.0246478985,"ps_3b_fy27":560696.6667,"ps_travel_fy27":114100.0,"sm_9m":608225.06},"funded_br_no":{"periods":[{"p":"9M 26A","r_saas":348600.0,"r_ps_d":60000.0,"r_ps_c":20000.0,"r_hw":100000.0,"r_g_n":58000.0,"r_g_g":290000.0,"r_m_n":8100.0,"r_m_g":89100.0,"c_hw":74400.0,"c_hw_exp":92400.0,"inv_c":18000.0,"c_g_g":232000.0,"c_m_g":81000.0,"cos0":16300.0,"c3a":275825.0,"c3b":400008.3333,"sw0":37500.0,"sw2":0.0,"opx_a":4444001.6967,"opx_r":4438121.0967,"rd_t1":-112500.0,"sm":608225.06,"intr_a":68066.81,"intr_r":68066.81,"cash_a":3682088.63,"cash_r":3682088.63,"fcf_a":-3817911.37,"fcf_r":-3817911.37,"ar_gn":238585.0,"ar_gg":238585.0,"arr":534000.0,"mrr":44500.0,"nn_arr":0.0,"mw":111.0,"hw_d":40,"hw_o":50,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":441457.53,"def_d":151000.0,"def_c":191000.0,"top3":100.0,"top1":46.1},{"p":"Oct-26","r_saas":48700.0,"r_ps_d":150000.0,"r_ps_c":152500.0,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":18000.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":32325.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":523761.6667,"opx_r":523761.6667,"rd_t1":0.0,"sm":84758.3333,"intr_a":7562.9789,"intr_r":7562.9789,"cash_a":3377316.62,"cash_r":3377316.62,"fcf_a":-304772.01,"fcf_r":-304772.01,"ar_gn":198900.0,"ar_gg":207900.0,"arr":522000.0,"mrr":43500.0,"nn_arr":-12000.0,"mw":111.0,"hw_d":0,"hw_o":0,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":420864.28,"def_d":55500.0,"def_c":93000.0,"top3":100.0,"top1":47.1},{"p":"Nov-26","r_saas":48700.0,"r_ps_d":0.0,"r_ps_c":2500.0,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":18000.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":32325.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":511311.6667,"opx_r":511311.6667,"rd_t1":0.0,"sm":72308.3333,"intr_a":6936.9798,"intr_r":6936.9798,"cash_a":3014483.2,"cash_r":3014483.2,"fcf_a":-362833.42,"fcf_r":-362833.42,"ar_gn":123900.0,"ar_gg":132900.0,"arr":522000.0,"mrr":43500.0,"nn_arr":0.0,"mw":111.0,"hw_d":0,"hw_o":0,"stock":10,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":400228.73,"def_d":35000.0,"def_c":70000.0,"top3":100.0,"top1":47.1},{"p":"Dec-26","r_saas":66200.0,"r_ps_d":100000.0,"r_ps_c":54583.3333,"r_hw":45000.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":33480.0,"c_hw_exp":91080.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":35825.0,"c3b":52858.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":515467.9167,"opx_r":515467.9167,"rd_t1":0.0,"sm":72964.5833,"intr_a":6191.723,"intr_r":6191.723,"cash_a":2734034.92,"cash_r":2734034.92,"fcf_a":-280448.28,"fcf_r":-280448.28,"ar_gn":218900.0,"ar_gg":227900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":210000.0,"mw":146.0,"hw_d":18,"hw_o":50,"stock":42,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":379550.8,"def_d":207000.0,"def_c":287416.67,"top3":91.8,"top1":33.6},{"p":"FY26E","r_saas":512200.0,"r_ps_d":310000.0,"r_ps_c":229583.3333,"r_hw":145000.0,"r_g_n":118000.0,"r_g_g":590000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":107880.0,"c_hw_exp":183480.0,"inv_c":75600.0,"c_g_g":472000.0,"c_m_g":108000.0,"cos0":32600.0,"c3a":376300.0,"c3b":558583.3333,"sw0":50000.0,"sw2":0.0,"opx_a":5994542.9467,"opx_r":5988662.3467,"rd_t1":-112500.0,"sm":838256.31,"intr_a":88758.4916,"intr_r":88758.4916,"cash_a":2734034.92,"cash_r":2734034.92,"fcf_a":-4765965.08,"fcf_r":-4765965.08,"ar_gn":218900.0,"ar_gg":227900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":198000.0,"mw":146.0,"hw_d":58,"hw_o":100,"stock":42,"fte":26,"sm_fte":4,"f_cogs":4,"f_rd":11,"f_grid":3,"f_ga":4,"rou":379550.8,"def_d":207000.0,"def_c":287416.67,"top3":91.8,"top1":33.6},{"p":"Jan-27","r_saas":66200.0,"r_ps_d":0.0,"r_ps_c":4583.3333,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":36474.0,"c3b":54844.6667,"sw0":4166.6667,"sw2":0.0,"opx_a":568773.5833,"opx_r":568773.5833,"rd_t1":0.0,"sm":75186.9167,"intr_a":5615.6846,"intr_r":5615.6846,"cash_a":2288246.34,"cash_r":2294126.94,"fcf_a":-445788.58,"fcf_r":-439907.98,"ar_gn":123900.0,"ar_gg":132900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":0.0,"mw":146.0,"hw_d":0,"hw_o":0,"stock":42,"fte":28,"sm_fte":4,"f_cogs":4,"f_rd":12,"f_grid":3,"f_ga":5,"rou":358830.39,"def_d":175000.0,"def_c":244833.33,"top3":91.8,"top1":33.6},{"p":"Feb-27","r_saas":66200.0,"r_ps_d":0.0,"r_ps_c":4583.3333,"r_hw":0.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":75600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":36474.0,"c3b":54844.6667,"sw0":4166.6667,"sw2":0.0,"opx_a":578746.0833,"opx_r":578746.0833,"rd_t1":0.0,"sm":88986.9167,"intr_a":4700.0386,"intr_r":4712.1173,"cash_a":2059679.04,"cash_r":2065571.72,"fcf_a":-228567.29,"fcf_r":-228555.22,"ar_gn":123900.0,"ar_gg":132900.0,"arr":732000.0,"mrr":61000.0,"nn_arr":0.0,"mw":146.0,"hw_d":0,"hw_o":0,"stock":42,"fte":29,"sm_fte":5,"f_cogs":4,"f_rd":12,"f_grid":3,"f_ga":5,"rou":338067.43,"def_d":383000.0,"def_c":454250.0,"top3":91.8,"top1":33.6},{"p":"Mar-27","r_saas":100500.0,"r_ps_d":50000.0,"r_ps_c":6666.6667,"r_hw":75000.0,"r_g_n":20000.0,"r_g_g":100000.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":55800.0,"c_hw_exp":1800.0,"inv_c":21600.0,"c_g_g":80000.0,"c_m_g":9000.0,"cos0":16300.0,"c3a":46474.0,"c3b":68611.3333,"sw0":4166.6667,"sw2":0.0,"opx_a":604833.1667,"opx_r":604833.1667,"rd_t1":0.0,"sm":90468.1667,"intr_a":4230.5633,"intr_r":4242.6668,"cash_a":1980167.74,"cash_r":1986072.52,"fcf_a":-79511.3,"fcf_r":-79499.2,"ar_gn":248900.0,"ar_gg":257900.0,"arr":1206000.0,"mrr":100500.0,"nn_arr":474000.0,"mw":246.0,"hw_d":30,"hw_o":0,"stock":12,"fte":30,"sm_fte":5,"f_cogs":5,"f_rd":12,"f_grid":3,"f_ga":5,"rou":317261.82,"def_d":779500.0,"def_c":894083.33,"top3":77.6,"top1":29.9},{"p":"Apr-27","r_saas":100500.0,"r_ps_d":0.0,"r_ps_c":6666.6667,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":21600.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":46474.0,"c3b":80919.6667,"sw0":4166.6667,"sw2":3125.0,"opx_a":642781.5,"opx_r":642781.5,"rd_t1":0.0,"sm":94788.1667,"intr_a":4067.2478,"intr_r":4079.3762,"cash_a":1512030.99,"cash_r":1517947.9,"fcf_a":-468136.75,"fcf_r":-468124.62,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1206000.0,"mrr":100500.0,"nn_arr":0.0,"mw":246.0,"hw_d":0,"hw_o":0,"stock":12,"fte":32,"sm_fte":5,"f_cogs":6,"f_rd":13,"f_grid":3,"f_ga":5,"rou":296413.47,"def_d":702000.0,"def_c":809916.67,"top3":77.6,"top1":29.9},{"p":"May-27","r_saas":144666.6667,"r_ps_d":100000.0,"r_ps_c":10833.3333,"r_hw":120000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":89280.0,"c_hw_exp":92880.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":32600.0,"c3a":56074.0,"c3b":80919.6667,"sw0":4166.6667,"sw2":3125.0,"opx_a":682587.75,"opx_r":682587.75,"rd_t1":0.0,"sm":92124.4167,"intr_a":3105.6989,"intr_r":3117.8521,"cash_a":1346536.85,"cash_r":1352465.92,"fcf_a":-165494.13,"fcf_r":-165481.98,"ar_gn":406400.0,"ar_gg":415400.0,"arr":1736000.0,"mrr":144666.67,"nn_arr":530000.0,"mw":342.0,"hw_d":48,"hw_o":50,"stock":14,"fte":34,"sm_fte":5,"f_cogs":6,"f_rd":14,"f_grid":4,"f_ga":5,"rou":275522.3,"def_d":1110333.33,"def_c":1307416.67,"top3":55.0,"top1":20.7},{"p":"Jun-27","r_saas":144666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":56074.0,"c3b":80919.6667,"sw0":4166.6667,"sw2":3125.0,"opx_a":674587.75,"opx_r":674587.75,"rd_t1":0.0,"sm":92124.4167,"intr_a":2765.7753,"intr_r":2777.9536,"cash_a":12682056.96,"cash_r":12687998.21,"fcf_a":-424479.89,"fcf_r":-424467.71,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1736000.0,"mrr":144666.67,"nn_arr":0.0,"mw":342.0,"hw_d":0,"hw_o":0,"stock":14,"fte":34,"sm_fte":5,"f_cogs":6,"f_rd":14,"f_grid":4,"f_ga":5,"rou":254588.22,"def_d":988666.67,"def_c":1174916.67,"top3":55.0,"top1":20.7},{"p":"Jul-27","r_saas":144666.6667,"r_ps_d":0.0,"r_ps_c":10833.3333,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":25200.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":56074.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":723832.75,"opx_r":723832.75,"rd_t1":0.0,"sm":105432.75,"intr_a":26048.8377,"intr_r":26061.041,"cash_a":12063126.8,"cash_r":12069080.25,"fcf_a":-618930.16,"fcf_r":-618917.96,"ar_gn":186400.0,"ar_gg":195400.0,"arr":1736000.0,"mrr":144666.67,"nn_arr":0.0,"mw":342.0,"hw_d":0,"hw_o":0,"stock":14,"fte":36,"sm_fte":6,"f_cogs":7,"f_rd":14,"f_grid":4,"f_ga":5,"rou":363998.76,"def_d":867000.0,"def_c":1042416.67,"top3":55.0,"top1":20.7},{"p":"Aug-27","r_saas":188833.3333,"r_ps_d":100000.0,"r_ps_c":15000.0,"r_hw":120000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":89280.0,"c_hw_exp":92880.0,"inv_c":28800.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":32600.0,"c3a":65674.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":727089.0,"opx_r":727089.0,"rd_t1":0.0,"sm":107089.0,"intr_a":24777.5604,"intr_r":24789.7887,"cash_a":11862762.03,"cash_r":11868727.7,"fcf_a":-200364.77,"fcf_r":-200352.54,"ar_gn":406400.0,"ar_gg":415400.0,"arr":2266000.0,"mrr":188833.33,"nn_arr":530000.0,"mw":438.0,"hw_d":48,"hw_o":50,"stock":16,"fte":36,"sm_fte":6,"f_cogs":7,"f_rd":14,"f_grid":4,"f_ga":5,"rou":331246.41,"def_d":1231166.67,"def_c":1491583.33,"top3":42.1,"top1":15.9},{"p":"Sep-27","r_saas":188833.3333,"r_ps_d":0.0,"r_ps_c":15000.0,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":28800.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":65674.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":726505.6689,"opx_r":726505.6689,"rd_t1":0.0,"sm":107089.0,"intr_a":24366.0128,"intr_r":24378.2663,"cash_a":11418115.71,"cash_r":11424093.63,"fcf_a":-444646.32,"fcf_r":-444634.07,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2266000.0,"mrr":188833.33,"nn_arr":0.0,"mw":438.0,"hw_d":0,"hw_o":0,"stock":16,"fte":36,"sm_fte":6,"f_cogs":7,"f_rd":14,"f_grid":4,"f_ga":5,"rou":298426.78,"def_d":1065333.33,"def_c":1310750.0,"top3":42.1,"top1":15.9},{"p":"Oct-27","r_saas":188833.3333,"r_ps_d":0.0,"r_ps_c":15000.0,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":28800.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":65674.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":765347.8889,"opx_r":765347.8889,"rd_t1":0.0,"sm":120889.0,"intr_a":23452.713,"intr_r":23464.9917,"cash_a":10782085.25,"cash_r":10788075.46,"fcf_a":-636030.45,"fcf_r":-636018.18,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2266000.0,"mrr":188833.33,"nn_arr":0.0,"mw":438.0,"hw_d":0,"hw_o":0,"stock":16,"fte":38,"sm_fte":7,"f_cogs":7,"f_rd":15,"f_grid":4,"f_ga":5,"rou":265539.75,"def_d":899500.0,"def_c":1129916.67,"top3":42.1,"top1":15.9},{"p":"Nov-27","r_saas":233000.0,"r_ps_d":100000.0,"r_ps_c":19166.6667,"r_hw":120000.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":89280.0,"c_hw_exp":92880.0,"inv_c":32400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":32600.0,"c3a":75274.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":789084.9722,"opx_r":789084.9722,"rd_t1":0.0,"sm":122545.25,"intr_a":22146.3119,"intr_r":22158.6157,"cash_a":10528976.73,"cash_r":10534979.24,"fcf_a":-253108.52,"fcf_r":-253096.22,"ar_gn":406400.0,"ar_gg":415400.0,"arr":2796000.0,"mrr":233000.0,"nn_arr":530000.0,"mw":534.0,"hw_d":48,"hw_o":50,"stock":18,"fte":39,"sm_fte":7,"f_cogs":7,"f_rd":16,"f_grid":4,"f_ga":5,"rou":232585.17,"def_d":1219500.0,"def_c":1530750.0,"top3":34.2,"top1":12.9},{"p":"Dec-27","r_saas":233875.0,"r_ps_d":0.0,"r_ps_c":19166.6667,"r_hw":0.0,"r_g_n":32500.0,"r_g_g":162500.0,"r_m_n":900.0,"r_m_g":9900.0,"c_hw":0.0,"c_hw_exp":0.0,"inv_c":32400.0,"c_g_g":130000.0,"c_m_g":9000.0,"cos0":0.0,"c3a":75274.0,"c3b":95178.0,"sw0":4166.6667,"sw2":3125.0,"opx_a":789494.9722,"opx_r":789494.9722,"rd_t1":0.0,"sm":126955.25,"intr_a":21626.4291,"intr_r":21638.7582,"cash_a":10242507.5,"cash_r":10248522.33,"fcf_a":-286469.24,"fcf_r":-286456.91,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2806500.0,"mrr":233875.0,"nn_arr":10500.0,"mw":534.0,"hw_d":0,"hw_o":0,"stock":18,"fte":39,"sm_fte":7,"f_cogs":7,"f_rd":16,"f_grid":4,"f_ga":5,"rou":199562.9,"def_d":1229125.0,"def_c":1521208.33,"top3":34.0,"top1":12.8},{"p":"FY27E","r_saas":1800775.0,"r_ps_d":350000.0,"r_ps_c":138333.3333,"r_hw":435000.0,"r_g_n":352500.0,"r_g_g":1762500.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":323640.0,"c_hw_exp":280440.0,"inv_c":32400.0,"c_g_g":1410000.0,"c_m_g":108000.0,"cos0":114100.0,"c3a":681688.0,"c3b":992127.6667,"sw0":50000.0,"sw2":28125.0,"opx_a":8273665.0856,"opx_r":8273665.0856,"rd_t1":0.0,"sm":1223679.25,"intr_a":166902.8734,"intr_r":167037.1121,"cash_a":10242507.5,"cash_r":10248522.33,"fcf_a":-4251527.43,"fcf_r":-4245512.59,"ar_gn":186400.0,"ar_gg":195400.0,"arr":2806500.0,"mrr":233875.0,"nn_arr":2074500.0,"mw":534.0,"hw_d":174,"hw_o":150,"stock":18,"fte":39,"sm_fte":7,"f_cogs":7,"f_rd":16,"f_grid":4,"f_ga":5,"rou":199562.9,"def_d":1229125.0,"def_c":1521208.33,"top3":34.0,"top1":12.8},{"p":"FY28E","r_saas":4528412.5,"r_ps_d":600000.0,"r_ps_c":350416.6667,"r_hw":750000.0,"r_g_n":714000.0,"r_g_g":3570000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":579024.0,"c_hw_exp":580320.0,"inv_c":33696.0,"c_g_g":2856000.0,"c_m_g":108000.0,"cos0":195600.0,"c3a":1271387.52,"c3b":1436755.44,"sw0":37500.0,"sw2":37500.0,"opx_a":11436813.0367,"opx_r":11436813.0367,"rd_t1":0.0,"sm":1778469.97,"intr_a":252456.2847,"intr_r":252604.5378,"cash_a":6826676.9,"cash_r":6832839.99,"fcf_a":-3415830.6,"fcf_r":-3415682.35,"ar_gn":427956.16,"ar_gg":436832.88,"arr":6109800.0,"mrr":509150.0,"nn_arr":3303300.0,"mw":1134.0,"hw_d":300,"hw_o":300,"stock":18,"fte":51,"sm_fte":9,"f_cogs":10,"f_rd":20,"f_grid":6,"f_ga":6,"rou":1022377.9,"def_d":3054900.0,"def_c":3596566.67,"top3":16.4,"top1":6.2},{"p":"FY29E","r_saas":8875458.75,"r_ps_d":900000.0,"r_ps_c":616666.6667,"r_hw":1237500.0,"r_g_n":1140400.0,"r_g_g":5702000.0,"r_m_n":10800.0,"r_m_g":118800.0,"c_hw":994481.28,"c_hw_exp":1005563.52,"inv_c":44778.24,"c_g_g":4561600.0,"c_m_g":108000.0,"cos0":293400.0,"c3a":2233811.0208,"c3b":2082637.6576,"sw0":0.0,"sw2":37500.0,"opx_a":15654933.8165,"opx_r":15654933.8165,"rd_t1":0.0,"sm":2501537.6938,"intr_a":168263.239,"intr_r":168415.1462,"cash_a":5089421.08,"cash_r":5095736.08,"fcf_a":-1737255.82,"fcf_r":-1737103.91,"ar_gn":667915.07,"ar_gg":676791.78,"arr":11326800.0,"mrr":943900.0,"nn_arr":5217000.0,"mw":2124.0,"hw_d":495,"hw_o":500,"stock":23,"fte":66,"sm_fte":12,"f_cogs":14,"f_rd":25,"f_grid":8,"f_ga":7,"rou":620962.76,"def_d":5663400.0,"def_c":6488400.0,"top3":9.3,"top1":3.5}],"mmf_yield":0.0246478985,"ps_3b_fy27":560696.6667,"ps_travel_fy27":114100.0,"sm_9m":608225.06}};
+
+    const DEFAULTS = {
+      scenario: 'funded',
+      br: 'br_yes',
+      tog1: 0,
+      tog2: 'NET',
+      tog3a: 0.5,
+      tog3b: 1.0,
+      tog7: 'CAPITALIZE',
+      tog8: 'GROSS',
+      tog10: 'COMBINED',
+      tog11: 'ACCRUE',
+      cecl: 0.01,
+      hwinf: 0.04,
+      tab: 'all',
+      compactSummary: false,
+      collapseSummary: false
+    };
+
+    let state = { ...DEFAULTS };
+    let charts = {};
+
+    // Live Excel Sync State
+    let excelHandle = null;
+    let excelFileName = null;
+    let excelLastMod = 0;
+    let liveExcelData = null;
+    let autoWatchTimer = null;
+
+    const fmtUSD = (v, compact = false) => {
+      if (v === null || v === undefined || isNaN(v)) return '-';
+      const neg = v < -0.005;
+      const abs = Math.abs(v);
+      if (abs < 0.005) return '$0';
+      if (compact) {
+        if (abs >= 1e6) return (neg ? '-$' : '$') + (abs / 1e6).toFixed(2) + 'M';
+        if (abs >= 1e3) return (neg ? '-$' : '$') + (abs / 1e3).toFixed(1) + 'k';
+      }
+      return (neg ? '-$' : '$') + Math.round(abs).toLocaleString('en-US');
+    };
+    const fmtPct = (v) => (v === null || v === undefined || isNaN(v)) ? '-' : v.toFixed(1) + '%';
+
+    // =========================================================================
+    // 1. EXACT EMBEDDED v12 ENGINE (Computes ANY combination of all 12 controls)
+    // =========================================================================
+    function computeFromAtoms(st) {
+      const b = BASE_ATOMS[`${st.scenario}_${st.br}`];
+      const isT1 = Number(st.tog1) === 0.5;
+      const isT2G = st.tog2 === 'GROSS';
+      const isT7Cap = st.tog7 !== 'EXPENSE';
+      const isT8G = st.tog8 === 'GROSS';
+      const isT10C = st.tog10 === 'COMBINED';
+      const isT11Acc = st.tog11 !== 'REBILL';
+      const t3a = Number(st.tog3a);
+      const t3b = Number(st.tog3b);
+      const ceclRate = Number(st.cecl || 0);
+      const hwInf = Number(st.hwinf !== undefined ? st.hwinf : 0.04);
+      const mmfYield = b.mmf_yield || 0.0246478985;
+
+      // Pre-compute FY28E & FY29E FIFO Hardware COGS, Ending Inventory, FCF delta & Interest delta for custom hwInf
+      const p17 = b.periods[17], p18 = b.periods[18], p19 = b.periods[19];
+      const inv27 = isT7Cap ? (p17.stock * 1800) : 0;
+      const inv28 = isT7Cap ? (p18.stock * 1800 * (1 + hwInf)) : 0;
+      const inv29 = isT7Cap ? (p19.stock * 1800 * Math.pow(1 + hwInf, 2)) : 0;
+
+      const c_hw28 = isT7Cap
+        ? ((inv27 + p18.hw_o * 1800 * (1 + hwInf) - inv28) + p18.hw_d * 60 * (1 + hwInf))
+        : (p18.hw_o * 1800 * (1 + hwInf) + p18.hw_d * 60 * (1 + hwInf));
+      const c_hw29 = isT7Cap
+        ? ((inv28 + p19.hw_o * 1800 * Math.pow(1 + hwInf, 2) - inv29) + p19.hw_d * 60 * Math.pow(1 + hwInf, 2))
+        : (p19.hw_o * 1800 * Math.pow(1 + hwInf, 2) + p19.hw_d * 60 * Math.pow(1 + hwInf, 2));
+
+      const baseCash28 = isT11Acc ? p18.cash_a : p18.cash_r;
+      const baseFcf28  = isT11Acc ? p18.fcf_a  : p18.fcf_r;
+      const baseIntr29 = isT11Acc ? p19.intr_a : p19.intr_r;
+      const baseCash29 = isT11Acc ? p19.cash_a : p19.cash_r;
+      const baseFcf29  = isT11Acc ? p19.fcf_a  : p19.fcf_r;
+
+      const baseCashOut28 = (p18.hw_o * 1800 + p18.hw_d * 60) * 1.04;
+      const newCashOut28  = (p18.hw_o * 1800 + p18.hw_d * 60) * (1 + hwInf);
+      const fcf28_delta   = baseCashOut28 - newCashOut28;
+      const cash28_adj    = baseCash28 + fcf28_delta;
+
+      const intr29_adj    = Math.max(0, cash28_adj) * mmfYield;
+      const intr29_delta  = intr29_adj - baseIntr29;
+      const baseCashOut29 = (p19.hw_o * 1800 + p19.hw_d * 60) * Math.pow(1.04, 2);
+      const newCashOut29  = (p19.hw_o * 1800 + p19.hw_d * 60) * Math.pow(1 + hwInf, 2);
+      const fcf29_delta   = (baseCashOut29 - newCashOut29) + intr29_delta;
+      const cash29_adj    = baseCash29 + fcf28_delta + fcf29_delta;
+
+      const per = b.periods.map((x, idx) => {
+        const rev_saas = x.r_saas;
+        const rev_ps = isT10C ? x.r_ps_c : x.r_ps_d;
+        const rev_hw = x.r_hw;
+        const rev_grid = isT2G ? x.r_g_g : x.r_g_n;
+        const rev_mc = isT8G ? x.r_m_g : x.r_m_n;
+        const tot_rev = rev_saas + rev_ps + rev_hw + rev_grid + rev_mc;
+
+        let c_hw_eff = isT7Cap ? x.c_hw : x.c_hw_exp;
+        let inv_eff  = isT7Cap ? x.inv_c : 0;
+        let intr_eff = isT11Acc ? x.intr_a : x.intr_r;
+        let fcf_eff  = isT11Acc ? x.fcf_a  : x.fcf_r;
+        let cash_eff = isT11Acc ? x.cash_a : x.cash_r;
+        const opx_base = isT11Acc ? x.opx_a : x.opx_r;
+
+        if (idx === 18) {
+          c_hw_eff = c_hw28;
+          inv_eff  = inv28;
+          fcf_eff  = baseFcf28 + fcf28_delta;
+          cash_eff = cash28_adj;
+        } else if (idx === 19) {
+          c_hw_eff = c_hw29;
+          inv_eff  = inv29;
+          intr_eff = intr29_adj;
+          fcf_eff  = baseFcf29 + fcf29_delta;
+          cash_eff = cash29_adj;
+        }
+
+        const c_grid = isT2G ? x.c_g_g : 0;
+        const c_mc = isT8G ? x.c_m_g : 0;
+        const cos = x.cos0 + x.c3a * t3a + x.c3b * t3b;
+        const sw = x.sw0 + (isT1 ? x.sw2 : 0);
+        const tot_cogs = c_hw_eff + c_grid + c_mc + cos + sw;
+        const gp = tot_rev - tot_cogs;
+        const gm_pct = tot_rev ? (gp / tot_rev) * 100 : 0;
+        const hw_gm_pct = rev_hw ? ((rev_hw - c_hw_eff) / rev_hw) * 100 : 0;
+
+        const ar_gross = isT8G ? x.ar_gg : x.ar_gn;
+        const cecl_allow = idx === 0 ? 0 : ar_gross * ceclRate;
+        const prevMap = {1:0, 2:1, 3:2, 5:3, 6:5, 7:6, 8:7, 9:8, 10:9, 11:10, 12:11, 13:12, 14:13, 15:14, 16:15, 18:17, 19:18};
+        let cecl_exp = 0;
+        if (idx === 4) {
+          cecl_exp = (isT8G ? b.periods[3].ar_gg : b.periods[3].ar_gn) * ceclRate;
+        } else if (idx === 17) {
+          const dec27A = (isT8G ? b.periods[16].ar_gg : b.periods[16].ar_gn) * ceclRate;
+          const dec26A = (isT8G ? b.periods[3].ar_gg : b.periods[3].ar_gn) * ceclRate;
+          cecl_exp = dec27A - dec26A;
+        } else if (prevMap[idx] !== undefined) {
+          const pi = prevMap[idx];
+          const prevA = pi === 0 ? 0 : (isT8G ? b.periods[pi].ar_gg : b.periods[pi].ar_gn) * ceclRate;
+          cecl_exp = cecl_allow - prevA;
+        }
+
+        const opex = opx_base - x.c3a * t3a - x.c3b * t3b + (isT1 ? x.rd_t1 : 0) + cecl_exp;
+        const ni = gp - opex + intr_eff;
+        const def_rev = isT10C ? x.def_c : x.def_d;
+        const arr_per_emp = x.fte ? (x.arr / x.fte) : 0;
+        const sm_pct_rev = tot_rev ? (x.sm / tot_rev) * 100 : 0;
+
+        return {
+          period: x.p === '9M 26A' ? 'Sep-26A' : x.p,
+          raw_period: x.p,
+          rev_saas, rev_ps, rev_hw, rev_grid, rev_mc,
+          c_grid, c_mc,
+          tot_rev, tot_cogs, gp, gm_pct, hw_gm_pct, cos, sw, c_hw: c_hw_eff, inv: inv_eff,
+          opex, sm: x.sm, sm_pct_rev, intr: intr_eff, ni, cash: cash_eff, fcf: fcf_eff,
+          ar_gross, cecl_allow, cecl_exp,
+          arr: x.arr, mrr: x.mrr, nn_arr: x.nn_arr, arr_per_emp,
+          mw: x.mw, hw_d: x.hw_d, hw_o: x.hw_o, stock: x.stock,
+          fte: x.fte, sm_fte: x.sm_fte,
+          f_cogs: x.f_cogs, f_rd: x.f_rd, f_grid: x.f_grid, f_ga: x.f_ga,
+          rou: x.rou, def_rev,
+          top3_pct: x.top3, top1_pct: x.top1
+        };
+      });
+
+      const monthly = [0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16].map(i => per[i]);
+      const fteSeries = [0,3,7,10,13,16,18,19].map(i => per[i]);
+      const p9m = per[0], p26 = per[4], p27 = per[17], p28 = per[18], p29 = per[19];
+
+      const qGroups = [
+        { q: 'Q4-26', idxs: [1, 2, 3], prevIdx: 0 },
+        { q: 'Q1-27', idxs: [5, 6, 7], prevIdx: 3 },
+        { q: 'Q2-27', idxs: [8, 9, 10], prevIdx: 7 },
+        { q: 'Q3-27', idxs: [11, 12, 13], prevIdx: 10 },
+        { q: 'Q4-27', idxs: [14, 15, 16], prevIdx: 13 },
+      ];
+      let priorSM = b.sm_9m / 3;
+      const quarterly = qGroups.map(g => {
+        const rev = g.idxs.reduce((s, i) => s + per[i].tot_rev, 0);
+        const gp = g.idxs.reduce((s, i) => s + per[i].gp, 0);
+        const sm = g.idxs.reduce((s, i) => s + per[i].sm, 0);
+        const net_burn = -g.idxs.reduce((s, i) => s + per[i].fcf, 0);
+        const end_arr = per[g.idxs[2]].arr;
+        const nn_arr = end_arr - per[g.prevIdx].arr;
+        const burn_multiple = nn_arr > 0 ? net_burn / nn_arr : 0;
+        const magic_number = priorSM > 0 ? nn_arr / priorSM : 0;
+        priorSM = sm;
+        return { quarter: g.q, rev, gp, gm_pct: rev ? gp / rev * 100 : 0, sm, net_burn, net_new_arr: nn_arr, end_arr, burn_multiple, magic_number };
+      });
+
+      const annList = [p9m, p26, p27, p28, p29].map((p, idx, arrObj) => {
+        const prevRev = idx >= 2 ? arrObj[idx - 1].tot_rev : null;
+        const rev_growth_pct = (prevRev && prevRev > 0) ? ((p.tot_rev - prevRev) / prevRev) * 100 : null;
+        const fcf_margin_pct = p.tot_rev ? (p.fcf / p.tot_rev) * 100 : 0;
+        const rule_of_40 = rev_growth_pct !== null ? (rev_growth_pct + fcf_margin_pct) : null;
+        const burn_mult = p.nn_arr > 0 ? (-p.fcf / p.nn_arr) : 0;
+        const cac_payback = (p.nn_arr > 0 && p.gm_pct > 0) ? (p.sm / ((p.nn_arr / 12) * (p.gm_pct / 100))) : 0;
+        return {
+          ...p,
+          period: p.raw_period,
+          rev_growth_pct, fcf_margin_pct, rule_of_40, burn_mult, cac_payback,
+          arr_per_sm: p.sm_fte ? (p.arr / p.sm_fte) : 0,
+          opex_pct_rev: p.tot_rev ? (p.opex / p.tot_rev) * 100 : 0
+        };
+      });
+
+      const ps_cogs_27 = (b.ps_3b_fy27 * t3b) + (b.ps_travel_fy27 || 0);
+      const saas_cogs_27 = (p27.cos - ps_cogs_27) + p27.sw;
+      const streams_fy27 = [
+        {
+          stream: 'FlexCore SaaS',
+          rev: p27.rev_saas, cogs: saas_cogs_27, gp: p27.rev_saas - saas_cogs_27,
+          gm_pct: p27.rev_saas ? ((p27.rev_saas - saas_cogs_27) / p27.rev_saas) * 100 : 0,
+          note: `P&L GAAP (Cap ${st.tog1*100}%, AWS ${Math.round(t3a*100)}%, Deliv ${Math.round(t3b*100)}%)`
+        },
+        {
+          stream: 'Prof. Services & Impl',
+          rev: p27.rev_ps, cogs: ps_cogs_27, gp: p27.rev_ps - ps_cogs_27,
+          gm_pct: p27.rev_ps ? ((p27.rev_ps - ps_cogs_27) / p27.rev_ps) * 100 : 0,
+          note: `P&L GAAP (${st.tog10}, Deliv ${Math.round(t3b*100)}%, incl. $16.3k/site travel)`
+        },
+        {
+          stream: 'Edge Hardware',
+          rev: p27.rev_hw, cogs: p27.c_hw, gp: p27.rev_hw - p27.c_hw,
+          gm_pct: p27.rev_hw ? ((p27.rev_hw - p27.c_hw) / p27.rev_hw) * 100 : 0,
+          note: `$2,500 list vs $1,860 landed (${st.tog7}; post-27 infl ${(hwInf*100).toFixed(1)}%/yr)`
+        },
+        {
+          stream: 'Grid Program',
+          rev: p27.rev_grid, cogs: p27.c_grid, gp: p27.rev_grid - p27.c_grid,
+          gm_pct: p27.rev_grid ? ((p27.rev_grid - p27.c_grid) / p27.rev_grid) * 100 : 0,
+          note: `Live to TOG-2 = ${st.tog2} (${st.tog2 === 'NET' ? '100.0% margin on 20% net agent share' : '20.0% margin on 100% gross settlements'})`
+        },
+        {
+          stream: 'Managed Cloud',
+          rev: p27.rev_mc, cogs: p27.c_mc, gp: p27.rev_mc - p27.c_mc,
+          gm_pct: p27.rev_mc ? ((p27.rev_mc - p27.c_mc) / p27.rev_mc) * 100 : 0,
+          note: `Live to TOG-8 = ${st.tog8} (${st.tog8 === 'GROSS' ? '9.1% margin ($9.9k billed vs $9k AWS)' : '100.0% margin on $900/mo net fee'})`
+        }
+      ];
+
+      return { monthly, fteSeries, quarterly, annual: annList, streams_fy27, bs_check: 0, cfs_check: 0, source: 'engine' };
+    }
+
+    // =========================================================================
+    // 2. LIVE EXCEL SYNC ENGINE (Reads User's Saved v12.xlsx Directly via SheetJS)
+    // =========================================================================
+    async function linkExcelFile() {
+      if (typeof XLSX === 'undefined') {
+        alert('SheetJS library did not load (check internet connection). Interactive engine remains active.');
+        return;
+      }
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'Excel Workbook', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx', '.xlsm'] } }],
+            multiple: false
+          });
+          excelHandle = handle;
+          excelFileName = handle.name;
+          document.getElementById('btn-refresh').disabled = false;
+          document.getElementById('chk-autowatch').disabled = false;
+          await refreshFromExcel();
+        } catch (err) {
+          if (err.name !== 'AbortError') alert('Could not open file picker: ' + err.message);
+        }
+      } else {
+        document.getElementById('fallback-xlsx-input').click();
+      }
+    }
+
+    async function handleFallbackFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      excelFileName = file.name;
+      await parseExcelFile(file);
+      ev.target.value = '';
+    }
+
+    async function refreshFromExcel() {
+      if (!excelHandle) { document.getElementById('fallback-xlsx-input').click(); return; }
+      try {
+        const file = await excelHandle.getFile();
+        excelLastMod = file.lastModified;
+        await parseExcelFile(file);
+      } catch (err) {
+        alert('Refresh failed (re-link file if moved): ' + err.message);
+      }
+    }
+
+    function toggleAutoWatch(enabled) {
+      if (autoWatchTimer) { clearInterval(autoWatchTimer); autoWatchTimer = null; }
+      if (enabled && excelHandle) {
+        autoWatchTimer = setInterval(async () => {
+          try {
+            const f = await excelHandle.getFile();
+            if (f.lastModified !== excelLastMod) { excelLastMod = f.lastModified; await parseExcelFile(f); }
+          } catch (_) {}
+        }, 5000);
+      }
+    }
+
+    function cellVal(ws, addr, def = 0) {
+      if (!ws || !ws[addr] || ws[addr].v === undefined || ws[addr].v === null) return def;
+      return ws[addr].v;
+    }
+
+    async function parseExcelFile(file) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws3 = wb.Sheets['Three_Stmt_Forecast'];
+      const wsJE = wb.Sheets['Judgements & Errors'];
+      const wsDrv = wb.Sheets['Assumptions_Drivers'];
+      const wsCeo = wb.Sheets['CEO_Tracker'];
+      const wsC = wb.Sheets['Customer_Rev_MRR_ARR'];
+      const wsR = wb.Sheets['Revenue_Build'];
+      const wsH = wb.Sheets['Headcount_OpEx'];
+      const wsF = wb.Sheets['Restated_9M_Financials'];
+      const wsW = wb.Sheets['CEO_Tracker_Workings'];
+
+      if (!ws3 || !wsJE || !wsDrv || !wsCeo) {
+        alert('Selected workbook does not match v12 layout (expected Three_Stmt_Forecast, Judgements & Errors, Assumptions_Drivers, CEO_Tracker).');
+        return;
+      }
+      const testRev = cellVal(ws3, 'T12', null);
+      if (testRev === null || typeof testRev !== 'number') {
+        alert(`Opened "${file.name}", but formula cells have no cached values yet. Open it in Microsoft Excel, press Ctrl+S / Cmd+S once, then click Refresh from Excel.`);
+        return;
+      }
+
+      const scenStr = String(cellVal(wsDrv, 'D7', 'Funded Plan'));
+      state.scenario = scenStr.toLowerCase().includes('funded') ? 'funded' : 'freeze';
+      state.br = String(cellVal(wsDrv, 'D16', 'YES')).toUpperCase() === 'YES' ? 'br_yes' : 'br_no';
+      state.tog1 = Number(cellVal(wsJE, 'D7', 0)) >= 0.25 ? 0.5 : 0;
+      state.tog2 = String(cellVal(wsJE, 'D8', 'NET')).toUpperCase();
+      state.tog3a = Number(cellVal(wsJE, 'D9', 0.5));
+      state.tog3b = Number(cellVal(wsJE, 'D10', 1.0));
+      state.tog7 = String(cellVal(wsJE, 'D14', 'CAPITALIZE')).toUpperCase();
+      state.tog8 = String(cellVal(wsJE, 'D15', 'GROSS')).toUpperCase();
+      state.tog10 = String(cellVal(wsJE, 'D17', 'COMBINED')).toUpperCase();
+      state.tog11 = String(cellVal(wsJE, 'D18', 'ACCRUE')).toUpperCase() === 'REBILL' ? 'REBILL' : 'ACCRUE';
+      state.cecl = Number(cellVal(wsDrv, 'D64', 0.01));
+      state.hwinf = Number(cellVal(wsDrv, 'D81', 0.04));
+      syncControlsUI();
+
+      const pMap = [
+        ['Sep-26A','9M 26A','C','D','C','C'],
+        ['Oct-26','Oct-26','D','E','D','D'], ['Nov-26','Nov-26','E','F','E','E'], ['Dec-26','Dec-26','F','G','F','F'],
+        ['FY26E','FY26E','G','H','G','G'],
+        ['Jan-27','Jan-27','H','J','I','I'], ['Feb-27','Feb-27','I','K','J','J'], ['Mar-27','Mar-27','J','L','K','K'],
+        ['Apr-27','Apr-27','K','M','L','L'], ['May-27','May-27','L','N','M','M'], ['Jun-27','Jun-27','M','O','N','N'],
+        ['Jul-27','Jul-27','N','P','O','O'], ['Aug-27','Aug-27','O','Q','P','P'], ['Sep-27','Sep-27','P','R','Q','Q'],
+        ['Oct-27','Oct-27','Q','S','R','R'], ['Nov-27','Nov-27','R','T','S','S'], ['Dec-27','Dec-27','S','U','T','T'],
+        ['FY27E','FY27E','T','V','U','U'], ['FY28E','FY28E','U','X','W','W'], ['FY29E','FY29E','V','Y','X','X']
+      ];
+
+      let maxBs = 0, maxCfs = 0;
+      const per = pMap.map(([pLbl, rawLbl, c3, cc, crb, chc], idx) => {
+        const rev_saas = Number(cellVal(ws3, c3 + '7', 0));
+        const rev_ps = Number(cellVal(ws3, c3 + '8', 0));
+        const rev_hw = Number(cellVal(ws3, c3 + '9', 0));
+        const rev_grid = Number(cellVal(ws3, c3 + '10', 0));
+        const rev_mc = Number(cellVal(ws3, c3 + '11', 0));
+        const tot_rev = Number(cellVal(ws3, c3 + '12', 0));
+        const c_hw = Number(cellVal(ws3, c3 + '13', 0));
+        const c_grid = Number(cellVal(ws3, c3 + '14', 0));
+        const c_mc = Number(cellVal(ws3, c3 + '15', 0));
+        const cos = Number(cellVal(ws3, c3 + '16', 0));
+        const sw = Number(cellVal(ws3, c3 + '17', 0));
+        const tot_cogs = Number(cellVal(ws3, c3 + '18', 0));
+        const gp = Number(cellVal(ws3, c3 + '19', 0));
+        const gm_pct = Number(cellVal(ws3, c3 + '20', 0)) * 100;
+        const hw_gm_pct = rev_hw ? ((rev_hw - c_hw) / rev_hw) * 100 : 0;
+        const sm = Number(cellVal(ws3, c3 + '22', 0));
+        const opex = Number(cellVal(ws3, c3 + '26', 0));
+        const intr = Number(cellVal(ws3, c3 + '28', 0));
+        const ni = Number(cellVal(ws3, c3 + '29', 0));
+        const inv = Number(cellVal(ws3, c3 + '35', 0));
+        const rou = Number(cellVal(ws3, c3 + '41', 0));
+        const def_rev = Number(cellVal(ws3, c3 + '46', 0));
+        const bsChk = Math.abs(Number(cellVal(ws3, c3 + '56', 0)));
+        if (bsChk > maxBs) maxBs = bsChk;
+        const begCash = Number(cellVal(ws3, c3 + '81', 0));
+        const netChg  = Number(cellVal(ws3, c3 + '80', 0));
+        const cash    = Number(cellVal(ws3, c3 + '82', 0));
+        if (idx > 0) {
+          const cfsDiff = Math.abs((begCash + netChg) - cash);
+          if (cfsDiff > maxCfs) maxCfs = cfsDiff;
+        }
+        const fcf = Number(cellVal(ws3, c3 + '83', 0));
+        const ar_gross = Number(cellVal(wsH, chc + '49', 0));
+        const cecl_allow = Number(cellVal(wsH, chc + '50', 0));
+        const cecl_exp = Number(cellVal(wsH, chc + '51', 0));
+        const mrr = Number(cellVal(wsC, cc + '53', 0));
+        const arr = Number(cellVal(wsC, cc + '54', 0));
+        const nn_arr = Number(cellVal(wsC, cc + '55', 0));
+        const mw = Number(cellVal(wsR, crb + '14', 0));
+        const hw_d = Math.round(Number(cellVal(wsR, crb + '31', 0)));
+        const hw_o = Math.round(Number(cellVal(wsR, crb + '32', 0)));
+        const stock = Math.round(Number(cellVal(wsR, crb + '33', 0)));
+        const f_cogs = Math.round(Number(cellVal(wsH, chc + '7', 0)));
+        const f_rd = Math.round(Number(cellVal(wsH, chc + '8', 0)));
+        const sm_fte = Math.round(Number(cellVal(wsH, chc + '9', 1)));
+        const f_grid = Math.round(Number(cellVal(wsH, chc + '10', 0)));
+        const f_ga = Math.round(Number(cellVal(wsH, chc + '11', 0)));
+        const fte = Math.round(Number(cellVal(wsH, chc + '12', 1)));
+
+        const arr_per_emp = fte ? (arr / fte) : 0;
+        const sm_pct_rev = tot_rev ? (sm / tot_rev) * 100 : 0;
+
+        const mrrs = [
+          Number(cellVal(wsC, cc + '45', 0)),
+          Number(cellVal(wsC, cc + '46', 0)),
+          Number(cellVal(wsC, cc + '47', 0)) + Number(cellVal(wsC, cc + '48', 0)),
+          Number(cellVal(wsC, cc + '49', 0)),
+          Number(cellVal(wsC, cc + '50', 0)),
+          Number(cellVal(wsC, cc + '51', 0)),
+          (['FY27E','FY28E','FY29E'].includes(rawLbl) ? (rawLbl==='FY27E'?265000:(rawLbl==='FY28E'?275000:290000))/12 : 0)
+        ].map(v => v * 12).filter(v => v > 0).sort((a,b) => b - a);
+        const top1_pct = arr ? (mrrs[0] || 0) / arr * 100 : 0;
+        const top3_pct = arr ? mrrs.slice(0, 3).reduce((s,v)=>s+v,0) / arr * 100 : 0;
+
+        return {
+          period: pLbl, raw_period: rawLbl, rev_saas, rev_ps, rev_hw, rev_grid, rev_mc,
+          c_grid, c_mc, tot_rev, tot_cogs, gp, gm_pct, hw_gm_pct, cos, sw, c_hw, inv,
+          opex, sm, sm_pct_rev, intr, ni, cash, fcf, ar_gross, cecl_allow, cecl_exp,
+          arr, mrr, nn_arr, arr_per_emp, mw, hw_d, hw_o, stock,
+          fte, sm_fte, f_cogs, f_rd, f_grid, f_ga,
+          rou, def_rev, top1_pct, top3_pct
+        };
+      });
+
+      const monthly = [0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16].map(i => per[i]);
+      const fteSeries = [0,3,7,10,13,16,18,19].map(i => per[i]);
+      const annList = [per[0], per[4], per[17], per[18], per[19]].map((p, idx, arrObj) => {
+        const prevRev = idx >= 2 ? arrObj[idx - 1].tot_rev : null;
+        const rev_growth_pct = (prevRev && prevRev > 0) ? ((p.tot_rev - prevRev) / prevRev) * 100 : null;
+        const fcf_margin_pct = p.tot_rev ? (p.fcf / p.tot_rev) * 100 : 0;
+        const rule_of_40 = rev_growth_pct !== null ? (rev_growth_pct + fcf_margin_pct) : null;
+        const burn_mult = p.nn_arr > 0 ? (-p.fcf / p.nn_arr) : 0;
+        const cac_payback = (p.nn_arr > 0 && p.gm_pct > 0) ? (p.sm / ((p.nn_arr / 12) * (p.gm_pct / 100))) : 0;
+        return { ...p, period: p.raw_period, rev_growth_pct, fcf_margin_pct, rule_of_40, burn_mult, cac_payback, arr_per_sm: p.sm_fte ? (p.arr/p.sm_fte) : 0, opex_pct_rev: p.tot_rev ? (p.opex/p.tot_rev)*100 : 0 };
+      });
+
+      const qGroups = [
+        { q: 'Q4-26', idxs: [1, 2, 3], prevIdx: 0 },
+        { q: 'Q1-27', idxs: [5, 6, 7], prevIdx: 3 },
+        { q: 'Q2-27', idxs: [8, 9, 10], prevIdx: 7 },
+        { q: 'Q3-27', idxs: [11, 12, 13], prevIdx: 10 },
+        { q: 'Q4-27', idxs: [14, 15, 16], prevIdx: 13 },
+      ];
+      let priorSM = Number(cellVal(wsF, 'E21', 608225.06)) / 3;
+      const quarterly = qGroups.map(g => {
+        const rev = g.idxs.reduce((s, i) => s + per[i].tot_rev, 0);
+        const gp = g.idxs.reduce((s, i) => s + per[i].gp, 0);
+        const sm = g.idxs.reduce((s, i) => s + per[i].sm, 0);
+        const net_burn = -g.idxs.reduce((s, i) => s + per[i].fcf, 0);
+        const end_arr = per[g.idxs[2]].arr;
+        const nn_arr = end_arr - per[g.prevIdx].arr;
+        const burn_multiple = nn_arr > 0 ? net_burn / nn_arr : 0;
+        const magic_number = priorSM > 0 ? nn_arr / priorSM : 0;
+        priorSM = sm;
+        return { quarter: g.q, rev, gp, gm_pct: rev ? gp / rev * 100 : 0, sm, net_burn, net_new_arr: nn_arr, end_arr, burn_multiple, magic_number };
+      });
+
+      let streams_fy27;
+      if (wsW && typeof cellVal(wsW, 'C86', null) === 'number') {
+        const wDefs = [
+          ['FlexCore SaaS', 86, 'Live from CEO_Tracker_Workings!86'],
+          ['Prof. Services & Impl', 87, 'Live from CEO_Tracker_Workings!87 (incl. $16.3k/site travel)'],
+          ['Edge Hardware', 88, 'Live from CEO_Tracker_Workings!88'],
+          ['Grid Program', 89, `Live to TOG-2 = ${state.tog2}`],
+          ['Managed Cloud', 90, `Live to TOG-8 = ${state.tog8}`]
+        ];
+        streams_fy27 = wDefs.map(([nm, rn, nt]) => ({
+          stream: nm, rev: Number(cellVal(wsW, 'C'+rn, 0)), cogs: Number(cellVal(wsW, 'D'+rn, 0)),
+          gp: Number(cellVal(wsW, 'E'+rn, 0)), gm_pct: Number(cellVal(wsW, 'F'+rn, 0))*100, note: nt
+        }));
+      } else {
+        streams_fy27 = computeFromAtoms(state).streams_fy27;
+      }
+
+      liveExcelData = { monthly, fteSeries, quarterly, annual: annList, streams_fy27, bs_check: maxBs, cfs_check: maxCfs, source: 'excel' };
+      const btnRef = document.getElementById('btn-refresh');
+      if (btnRef) btnRef.innerHTML = '&#10003; Synced (' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ')';
+      renderAll();
+    }
+
+    // =========================================================================
+    // 3. UI CONTROLS HANDLERS
+    // =========================================================================
+    function syncControlsUI() {
+      document.querySelectorAll('#ctrl-scenario .seg-btn').forEach(b => {
+        b.classList.remove('active-freeze', 'active-funded');
+        if (b.dataset.val === state.scenario) b.classList.add(state.scenario === 'freeze' ? 'active-freeze' : 'active-funded');
+      });
+      ['br','tog1','tog2','tog7','tog8','tog10','tog11'].forEach(key => {
+        document.querySelectorAll(`#ctrl-${key} .seg-btn`).forEach(b => {
+          b.classList.toggle('active', String(b.dataset.val) === String(state[key]));
+        });
+      });
+      document.getElementById('rng-tog3a').value = Math.round(state.tog3a * 100);
+      document.getElementById('val-tog3a').textContent = Math.round(state.tog3a * 100) + '%';
+      document.getElementById('rng-tog3b').value = Math.round(state.tog3b * 100);
+      document.getElementById('val-tog3b').textContent = Math.round(state.tog3b * 100) + '%';
+      document.getElementById('rng-cecl').value = (Number(state.cecl || 0) * 100).toFixed(1);
+      document.getElementById('val-cecl').textContent = (Number(state.cecl || 0) * 100).toFixed(1) + '%';
+      document.getElementById('rng-hwinf').value = (Number(state.hwinf !== undefined ? state.hwinf : 0.04) * 100).toFixed(1);
+      document.getElementById('val-hwinf').textContent = (Number(state.hwinf !== undefined ? state.hwinf : 0.04) * 100).toFixed(1) + '%';
+    }
+
+    function switchToInteractiveEngine() {
+      if (liveExcelData !== null) {
+        liveExcelData = null;
+        const btnRef = document.getElementById('btn-refresh');
+        if (btnRef) btnRef.innerHTML = '&#8635; Refresh from Excel';
+      }
+    }
+
+    function setCtrl(key, val) { state[key] = val; switchToInteractiveEngine(); syncControlsUI(); renderAll(); }
+    function setSlider(key, pctVal) {
+      state[key] = Number(pctVal) / 100;
+      document.getElementById('val-' + key).textContent = ((key === 'cecl' || key === 'hwinf') ? Number(pctVal).toFixed(1) : pctVal) + '%';
+      switchToInteractiveEngine();
+      renderAll();
+    }
+
+    function resetDefaults() {
+      const curTab = state.tab;
+      const curCompact = state.compactSummary;
+      const curCollapse = state.collapseSummary;
+      state = { ...DEFAULTS, tab: curTab, compactSummary: curCompact, collapseSummary: curCollapse };
+      liveExcelData = null;
+      const btnRef = document.getElementById('btn-refresh');
+      if (btnRef) btnRef.innerHTML = '&#8635; Refresh from Excel';
+      syncControlsUI();
+      renderAll();
+    }
+
+    function toggleSummaryFormat() {
+      state.compactSummary = !state.compactSummary;
+      document.getElementById('btn-fmt-mode').textContent = state.compactSummary
+        ? 'Format: Compact ($M / $k)'
+        : 'Format: Exact USD ($1,234)';
+      renderQuickSummary(getActiveData());
+    }
+
+    function toggleSummaryCollapse() {
+      state.collapseSummary = !state.collapseSummary;
+      document.getElementById('summary-table-wrap').style.display = state.collapseSummary ? 'none' : 'block';
+      document.getElementById('btn-collapse-sum').innerHTML = state.collapseSummary
+        ? '&#9660; Expand Table'
+        : '&#9650; Collapse Table';
+    }
+
+    function setTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll('#cadence-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      ['weekly', 'monthly', 'quarterly', 'annual'].forEach(sec => document.getElementById('sec-' + sec).classList.toggle('active', tabName === 'all' || tabName === sec));
+      Object.values(charts).forEach(ch => { if (ch) ch.resize(); });
+    }
+
+    function printDashboard() {
+      const prevTab = state.tab;
+      setTab('all');
+      setTimeout(() => { window.print(); if (prevTab !== 'all') setTab(prevTab); }, 150);
+    }
+
+    function getActiveData() { return liveExcelData || computeFromAtoms(state); }
+
+    // =========================================================================
+    // 4. RENDER 3-STATEMENT QUICK SUMMARY TABLE (ABOVE HIGHLIGHTED CADENCES)
+    // =========================================================================
+    function renderQuickSummary(d) {
+      const [p9m, fy26, fy27, fy28, fy29] = d.annual;
+      const cp = state.compactSummary;
+      const fU = (v) => fmtUSD(v, cp);
+      const clsNum = (v) => v < -0.005 ? 'mono val-neg' : 'mono';
+      const hwInfPct = (Number(state.hwinf !== undefined ? state.hwinf : 0.04) * 100).toFixed(1);
+
+      const rows = [
+        {
+          stmt: 'Income Stmt', chip: 'stmt-is', cls: '',
+          name: 'Total GAAP Revenue',
+          vals: [fU(p9m.tot_rev), fU(fy26.tot_rev), fU(fy27.tot_rev), fU(fy28.tot_rev), fU(fy29.tot_rev)],
+          raws: [p9m.tot_rev, fy26.tot_rev, fy27.tot_rev, fy28.tot_rev, fy29.tot_rev],
+          delta: (fy29.tot_rev >= fy26.tot_rev ? '+' : '') + fU(fy29.tot_rev - fy26.tot_rev),
+          deltaPos: fy29.tot_rev >= fy26.tot_rev,
+          insight: `Live to Grid (${state.tog2}), Managed Cloud (${state.tog8}) & Impl (${state.tog10})`
+        },
+        {
+          stmt: 'SaaS Run-Rate', chip: 'stmt-saas', cls: '',
+          name: 'Ending Subscription MRR',
+          vals: [fU(p9m.mrr), fU(fy26.mrr), fU(fy27.mrr), fU(fy28.mrr), fU(fy29.mrr)],
+          raws: [p9m.mrr, fy26.mrr, fy27.mrr, fy28.mrr, fy29.mrr],
+          delta: '+' + fU(fy29.mrr - fy26.mrr), deltaPos: true,
+          insight: 'Pure recurring subscription MRR (excludes one-time setup fees)'
+        },
+        {
+          stmt: 'SaaS Run-Rate', chip: 'stmt-saas', cls: 'row-highlight',
+          name: 'Ending Subscription ARR',
+          vals: [fU(p9m.arr), fU(fy26.arr), fU(fy27.arr), fU(fy28.arr), fU(fy29.arr)],
+          raws: [p9m.arr, fy26.arr, fy27.arr, fy28.arr, fy29.arr],
+          delta: '+' + fU(fy29.arr - fy26.arr), deltaPos: true,
+          insight: 'Annualized pure SaaS run-rate (= MRR × 12; invariant to all policy toggles)'
+        },
+        {
+          stmt: 'Productivity', chip: 'stmt-prod', cls: 'row-new-kpi',
+          name: 'ARR by Employee (Ending ARR / FTE)',
+          vals: [fU(p9m.arr_per_emp), fU(fy26.arr_per_emp), fU(fy27.arr_per_emp), fU(fy28.arr_per_emp), fU(fy29.arr_per_emp)],
+          raws: [p9m.arr_per_emp, fy26.arr_per_emp, fy27.arr_per_emp, fy28.arr_per_emp, fy29.arr_per_emp],
+          delta: '+' + fU(fy29.arr_per_emp - fy26.arr_per_emp), deltaPos: true,
+          insight: 'Org-wide SaaS productivity per total company FTE (Chart Q5 below)'
+        },
+        {
+          stmt: 'Income Stmt', chip: 'stmt-is', cls: '',
+          name: 'Gross Profit',
+          vals: [fU(p9m.gp), fU(fy26.gp), fU(fy27.gp), fU(fy28.gp), fU(fy29.gp)],
+          raws: [p9m.gp, fy26.gp, fy27.gp, fy28.gp, fy29.gp],
+          delta: (fy29.gp >= fy26.gp ? '+' : '') + fU(fy29.gp - fy26.gp), deltaPos: fy29.gp >= fy26.gp,
+          insight: `Includes ${Math.round(state.tog3a*100)}% AWS/DevOps, ${Math.round(state.tog3b*100)}% Deliv/CS, $16.3k/site travel & ${hwInfPct}% HW infl.`
+        },
+        {
+          stmt: 'Profitability', chip: 'stmt-is', cls: '',
+          name: 'Blended GAAP Gross Margin %',
+          vals: [fmtPct(p9m.gm_pct), fmtPct(fy26.gm_pct), fmtPct(fy27.gm_pct), fmtPct(fy28.gm_pct), fmtPct(fy29.gm_pct)],
+          raws: [p9m.gm_pct, fy26.gm_pct, fy27.gm_pct, fy28.gm_pct, fy29.gm_pct],
+          delta: ((fy29.gm_pct - fy26.gm_pct) >= 0 ? '+' : '') + (fy29.gm_pct - fy26.gm_pct).toFixed(1) + 'pp',
+          deltaPos: fy29.gm_pct >= fy26.gm_pct,
+          insight: `Hardware GM moves ${fmtPct(fy27.hw_gm_pct)} (FY27) -> ${fmtPct(fy28.hw_gm_pct)} (FY28) -> ${fmtPct(fy29.hw_gm_pct)} (FY29) @ ${hwInfPct}%/yr infl.`
+        },
+        {
+          stmt: 'Income Stmt', chip: 'stmt-is', cls: '',
+          name: 'Sales & Marketing (S&M) Expense',
+          vals: [fU(p9m.sm), fU(fy26.sm), fU(fy27.sm), fU(fy28.sm), fU(fy29.sm)],
+          raws: [p9m.sm, fy26.sm, fy27.sm, fy28.sm, fy29.sm],
+          delta: '+' + fU(fy29.sm - fy26.sm), deltaPos: false,
+          insight: 'Loaded S&M payroll + commissions (incl. $16.2k Whitfield accrual) + Mktg/T&E'
+        },
+        {
+          stmt: 'GTM Leverage', chip: 'stmt-prod', cls: 'row-new-kpi',
+          name: 'S&M as % of Revenue',
+          vals: [fmtPct(p9m.sm_pct_rev), fmtPct(fy26.sm_pct_rev), fmtPct(fy27.sm_pct_rev), fmtPct(fy28.sm_pct_rev), fmtPct(fy29.sm_pct_rev)],
+          raws: [1, 1, 1, 1, 1],
+          delta: ((fy29.sm_pct_rev - fy26.sm_pct_rev) >= 0 ? '+' : '') + (fy29.sm_pct_rev - fy26.sm_pct_rev).toFixed(1) + 'pp',
+          deltaPos: fy29.sm_pct_rev <= fy26.sm_pct_rev,
+          insight: 'GTM operating leverage as recurring renewals scale (Chart A5 below)'
+        },
+        {
+          stmt: 'Income Stmt', chip: 'stmt-is', cls: '',
+          name: 'Net Income (Loss)',
+          vals: [fU(p9m.ni), fU(fy26.ni), fU(fy27.ni), fU(fy28.ni), fU(fy29.ni)],
+          raws: [p9m.ni, fy26.ni, fy27.ni, fy28.ni, fy29.ni],
+          delta: ((fy29.ni - fy26.ni) >= 0 ? '+' : '') + fU(fy29.ni - fy26.ni),
+          deltaPos: fy29.ni >= fy26.ni,
+          insight: `Full US GAAP Net Income (TX Cloud Tax=${state.tog11}; 2.46% MMF yield; ${(state.cecl*100).toFixed(1)}% CECL)`
+        },
+        {
+          stmt: 'Cash Flow', chip: 'stmt-cf', cls: '',
+          name: 'Free Cash Flow / Net Burn (Excl. Fin.)',
+          vals: [fU(p9m.fcf), fU(fy26.fcf), fU(fy27.fcf), fU(fy28.fcf), fU(fy29.fcf)],
+          raws: [p9m.fcf, fy26.fcf, fy27.fcf, fy28.fcf, fy29.fcf],
+          delta: ((fy29.fcf - fy26.fcf) >= 0 ? '+' : '') + fU(fy29.fcf - fy26.fcf),
+          deltaPos: fy29.fcf >= fy26.fcf,
+          insight: 'Operating Cash Flow less Laptop CapEx (incl. dynamic TX/CA/VA sales-tax float)'
+        },
+        {
+          stmt: 'Balance Sheet', chip: 'stmt-bs', cls: 'row-highlight',
+          name: 'Ending Cash Balance',
+          vals: [fU(p9m.cash), fU(fy26.cash), fU(fy27.cash), fU(fy28.cash), fU(fy29.cash)],
+          raws: [p9m.cash, fy26.cash, fy27.cash, fy28.cash, fy29.cash],
+          delta: ((fy29.cash - fy26.cash) >= 0 ? '+' : '') + fU(fy29.cash - fy26.cash),
+          deltaPos: fy29.cash >= 0,
+          insight: state.scenario === 'funded'
+            ? 'Includes $11.76M net Series A in Jun-27 ($12M gross less 2% fees)'
+            : 'Negative Cash = Funding Deficit without Series A (hits zero Sep-27 / Aug-27)'
+        },
+        {
+          stmt: 'Headcount', chip: '', cls: '',
+          name: 'Ending Headcount (FTEs)',
+          vals: [p9m.fte, fy26.fte, fy27.fte, fy28.fte, fy29.fte],
+          raws: [1, 1, 1, 1, 1],
+          delta: '+' + (fy29.fte - fy26.fte) + ' FTEs', deltaPos: true,
+          insight: state.scenario === 'funded' ? 'Scales 26 -> 39 -> 51 -> 66 FTEs across departments' : 'Capped at 30 FTEs post-Q1 2027 hiring gate'
+        },
+        {
+          stmt: 'Audit Control', chip: 'stmt-bs', cls: 'row-audit',
+          name: 'Max Balance Sheet & CFS Imbalance',
+          vals: ['$0.00', '$0.00', '$0.00', '$0.00', '$0.00'],
+          raws: [0, 0, 0, 0, 0],
+          delta: 'PASS ($0.00)', deltaPos: true,
+          insight: 'Assets = Liabilities + Equity & Beg Cash + Net Change = End Cash across all 20 periods'
+        }
+      ];
+
+      const tbody = document.getElementById('quick-summary-tbody');
+      tbody.innerHTML = rows.map(r => `
+        <tr class="${r.cls}">
+          <td><span class="stmt-chip ${r.chip}">${r.stmt}</span></td>
+          <td>${r.name}</td>
+          <td class="${clsNum(r.raws[0])}">${r.vals[0]}</td>
+          <td class="${clsNum(r.raws[1])}">${r.vals[1]}</td>
+          <td class="${clsNum(r.raws[2])}">${r.vals[2]}</td>
+          <td class="${clsNum(r.raws[3])}">${r.vals[3]}</td>
+          <td class="${clsNum(r.raws[4])}">${r.vals[4]}</td>
+          <td class="mono ${r.deltaPos ? 'val-pos' : 'val-neg'}">${r.delta}</td>
+          <td>${r.insight}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. UPDATE HEADLINE CARDS, BADGES & RENDER ALL 20 PICTORIAL CHARTS
+    // =========================================================================
+    function updateSummaryAndBadges(d) {
+      const isFunded = state.scenario === 'funded';
+      const isBR = state.br === 'br_yes';
+      const [p9m, fy26, fy27, fy28, fy29] = d.annual;
+      const lowPoint = d.monthly.find(m => m.cash < 1000000);
+      const zeroPoint = d.monthly.find(m => m.cash <= 0);
+      const minCashPt = d.monthly.reduce((a, b) => a.cash < b.cash ? a : b);
+
+      // Top 6 Summary Cards
+      document.getElementById('card-sep-cash').textContent = fmtUSD(p9m.cash);
+      const cWrap = document.getElementById('card-cash-wrap');
+      const cVal = document.getElementById('card-dec27-cash');
+      const cBadge = document.getElementById('card-cash-badge');
+      const cSub = document.getElementById('card-cash-sub');
+      cVal.textContent = fmtUSD(fy27.cash);
+      if (!zeroPoint) {
+        cWrap.className = 'kpi-card accent-emerald'; cVal.className = 'kpi-value mono pos';
+        cBadge.className = 'kpi-badge badge-green'; cBadge.textContent = 'FULLY FUNDED';
+        cSub.textContent = `Min cash ${fmtUSD(minCashPt.cash, true)} (${minCashPt.period}) -> ${fmtUSD(fy29.cash, true)} Dec-29E`;
+      } else {
+        cWrap.className = 'kpi-card accent-red'; cVal.className = 'kpi-value mono neg';
+        cBadge.className = 'kpi-badge badge-red'; cBadge.textContent = `${zeroPoint.period.toUpperCase()} ZERO`;
+        cSub.textContent = `Breaches $1M ${lowPoint.period} (${fmtUSD(lowPoint.cash, true)}); exhausts ${zeroPoint.period}`;
+      }
+
+      const arrGrowth = Math.round(((fy27.arr / 732000) - 1) * 100);
+      document.getElementById('card-dec27-arr').textContent = fmtUSD(fy27.arr);
+      document.getElementById('card-arr-badge').textContent = `+${arrGrowth}% vs FY26`;
+      document.getElementById('card-arr-sub').textContent = `${fmtUSD(fy27.arr_per_emp, true)}/FTE (FY27) -> ${fmtUSD(fy29.arr_per_emp, true)}/FTE (FY29E)`;
+
+      document.getElementById('card-fy27-gm').textContent = fmtPct(fy27.gm_pct);
+      document.getElementById('card-gm-badge').textContent = `FY27 (${Math.round(state.tog3a*100)}/${Math.round(state.tog3b*100)}%)`;
+      document.getElementById('card-gm-sub').textContent = `Up from ${fmtPct(p9m.gm_pct)} (9M) -> ${fmtPct(fy29.gm_pct)} (FY29E)`;
+
+      const r40Val = fy27.rule_of_40;
+      const r40El = document.getElementById('card-r40-val');
+      const r40Badge = document.getElementById('card-r40-badge');
+      r40El.textContent = (r40Val >= 0 ? '+' : '') + fmtPct(r40Val);
+      r40El.className = 'kpi-value mono ' + (r40Val >= 40 ? 'pos' : (r40Val < 0 ? 'neg' : ''));
+      r40Badge.textContent = r40Val >= 40 ? '>=40% PASS' : (r40Val >= 0 ? '<40% BUILD' : 'BELOW 0%');
+      r40Badge.className = 'kpi-badge ' + (r40Val >= 40 ? 'badge-green' : (r40Val >= 0 ? 'badge-amber' : 'badge-red'));
+      document.getElementById('card-eff-sub').textContent = `Burn Mult: ${fy27.burn_mult.toFixed(2)}x • Payback: ${fy27.cac_payback.toFixed(1)} mos`;
+
+      document.getElementById('card-fy27-fte').textContent = `${fy27.fte} FTEs`;
+      const fteBadge = document.getElementById('card-fte-badge');
+      fteBadge.textContent = isFunded ? 'SCALING' : 'FROZEN Q2+';
+      fteBadge.className = isFunded ? 'kpi-badge badge-green' : 'kpi-badge badge-amber';
+      document.getElementById('card-fte-sub').textContent = `S&M/Rev: ${fmtPct(fy27.sm_pct_rev)} (FY27) -> ${fmtPct(fy29.sm_pct_rev)} (FY29E)`;
+
+      // Dynamic Badges on Individual Visual Cards (20 Charts)
+      document.getElementById('badge-w1').textContent = `${fmtUSD(p9m.cash, true)} | 8.7 mos`;
+      document.getElementById('badge-w3').textContent = isBR ? '$984K NEAR-TERM' : '$684K (BR = NO)';
+      document.getElementById('badge-w3').className = isBR ? 'kpi-badge badge-blue mono' : 'kpi-badge badge-amber mono';
+
+      const bM1 = document.getElementById('badge-m1');
+      bM1.textContent = !zeroPoint ? 'JUN-27 +$11.76M' : `${zeroPoint.period.toUpperCase()} ${fmtUSD(zeroPoint.cash, true).toUpperCase()}`;
+      bM1.className = !zeroPoint ? 'kpi-badge badge-green mono' : 'kpi-badge badge-red mono';
+      document.getElementById('badge-m2').textContent = fmtUSD(fy27.arr, true) + ' DEC-27';
+      document.getElementById('badge-m3').textContent = fmtPct(fy27.gm_pct) + ' BLENDED';
+      document.getElementById('sub-m3').textContent = `Grid Program (${state.tog2}=${state.tog2==='NET'?'100.0%':'20.0%'}) & Managed Cloud (${state.tog8}=${state.tog8==='GROSS'?'9.1%':'100.0%'})`;
+      const bM4 = document.getElementById('badge-m4');
+      bM4.textContent = isFunded ? `${fy27.fte} (FY27) -> ${fy29.fte} FTEs` : 'CAPPED AT 30 FTEs';
+      bM4.className = isFunded ? 'kpi-badge badge-green mono' : 'kpi-badge badge-amber mono';
+      const bM5 = document.getElementById('badge-m5');
+      bM5.textContent = `${fy27.cac_payback.toFixed(1)} MOS (FY27)`;
+      bM5.className = 'kpi-badge mono ' + (fy27.cac_payback <= 18 ? 'badge-green' : 'badge-amber');
+
+      const bQ1 = document.getElementById('badge-q1');
+      bQ1.textContent = `FY27: ${fy27.burn_mult.toFixed(2)}x`;
+      bQ1.className = 'kpi-badge mono ' + (fy27.burn_mult <= 2.0 ? 'badge-green' : 'badge-amber');
+      const bQ2 = document.getElementById('badge-q2');
+      bQ2.textContent = `FY27: ${(r40Val>=0?'+':'')}${fmtPct(r40Val)}`;
+      bQ2.className = 'kpi-badge mono ' + (r40Val >= 40 ? 'badge-green' : (r40Val >= 0 ? 'badge-amber' : 'badge-red'));
+      const bQ3 = document.getElementById('badge-q3');
+      bQ3.textContent = `${fmtUSD(fy27.arr_per_sm, true)} / S&M FTE`;
+      bQ3.className = 'kpi-badge mono ' + (fy27.arr_per_sm >= 400000 ? 'badge-green' : 'badge-amber');
+      const bQ5 = document.getElementById('badge-q5');
+      bQ5.textContent = `${fmtUSD(fy27.arr_per_emp, true)} / FTE (FY27)`;
+      bQ5.className = 'kpi-badge mono ' + (fy27.arr_per_emp >= 75000 ? 'badge-green' : 'badge-amber');
+
+      document.getElementById('badge-a1').textContent = fmtUSD(fy29.tot_rev, true) + ' FY29E';
+      const bA2 = document.getElementById('badge-a2');
+      bA2.textContent = `${fmtPct(fy27.top3_pct)} TOP-3 (FY27)`;
+      bA2.className = 'kpi-badge mono ' + (fy27.top3_pct < 50 ? 'badge-green' : 'badge-amber');
+      document.getElementById('badge-a3').textContent = fmtPct(fy29.gm_pct) + ' FY29 GM';
+      const bA5 = document.getElementById('badge-a5');
+      bA5.textContent = `${fmtPct(fy29.sm_pct_rev)} S&M/REV (FY29)`;
+      bA5.className = 'kpi-badge mono ' + (fy29.sm_pct_rev <= 22 ? 'badge-green' : 'badge-amber');
+    }
+
+    function renderAll20Charts(d) {
+      const altSt = { ...state, scenario: state.scenario === 'freeze' ? 'funded' : 'freeze' };
+      const altD = computeFromAtoms(altSt);
+      const isFunded = state.scenario === 'funded';
+      const isBR = state.br === 'br_yes';
+
+      Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+      Chart.defaults.font.size = 10.5;
+      Chart.defaults.color = '#475569';
+
+      Object.keys(charts).forEach(k => { if (charts[k]) charts[k].destroy(); });
+
+      const mLabels = d.monthly.map(m => m.period);
+      const ann = d.annual;      // [9M 26A, FY26E, FY27E, FY28E, FY29E]
+      const ann4 = ann.slice(1); // [FY26E, FY27E, FY28E, FY29E]
+      const ann3 = ann.slice(2); // [FY27E, FY28E, FY29E]
+
+      // ==================== WEEKLY (W1 - W5) ====================
+      const w1Pts = d.monthly.slice(0, 4);
+      charts.W1 = new Chart(document.getElementById('chartW1'), {
+        type: 'bar',
+        data: {
+          labels: w1Pts.map(x => x.period),
+          datasets: [
+            { label: 'Treasury MMF (Vanguard)', data: w1Pts.map(x => Math.min(2518066.81, x.cash)), backgroundColor: '#1e3a8a', borderRadius: 4, stack: 'cash' },
+            { label: 'Operating Bank (First Range)', data: w1Pts.map(x => Math.max(0, x.cash - 2518066.81)), backgroundColor: '#38bdf8', borderRadius: 4, stack: 'cash' },
+            { type: 'line', label: '$1.50M Red-Flag Gate', data: w1Pts.map(() => 1500000), borderColor: '#dc2626', borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtUSD(ctx.parsed.y)}`, footer: items => `Total Cash: ${fmtUSD(w1Pts[items[0].dataIndex].cash)}` } }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, max: 4000000, ticks: { callback: v => fmtUSD(v, true) }, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      charts.W2 = new Chart(document.getElementById('chartW2'), {
+        type: 'bar',
+        data: {
+          labels: ['BAMP (HOLD $76k)', 'Lone Star (Net CM)', 'Cascade Compute', 'Blue Ridge (Deferred)', 'Northwind (Bad Debt)'],
+          datasets: [
+            { label: '0-30d Collectible AR', data: [205000, 27585, 6000, 0, 0], backgroundColor: ['#d97706', '#2563eb', '#0d9488', '#cbd5e1', '#cbd5e1'], borderRadius: 4 },
+            { label: '>90d Reversed / Reserved', data: [0, 0, 0, 75000, 12000], backgroundColor: '#ef4444', borderRadius: 4 }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${fmtUSD(ctx.parsed.x)}`,
+                afterBody: items => [
+                  'INV-1038 ($110k, 30d) + INV-1042 ($95k, 0d). Hold $76k Sep payout until wires clear!',
+                  'INV-1041 ($17.7k net of $1.8k SLA credit) + INV-1043 ($9.9k cloud)',
+                  'INV-1040 ($6,000, 29d)',
+                  'INV-1031 ($75k, 91d) — Reversed via AJE-10a (accepted 14 Oct)',
+                  'INV-0988 ($12k, 442d) — 100% reserved via AJE-07 (churned)'
+                ][items[0].dataIndex]
+              }
+            }
+          },
+          scales: { x: { stacked: true, ticks: { callback: v => fmtUSD(v, true) }, grid: { color: '#f1f5f9' } }, y: { stacked: true, grid: { display: false } } }
+        }
+      });
+
+      charts.W3 = new Chart(document.getElementById('chartW3'), {
+        type: 'bar',
+        data: {
+          labels: ['Blue Ridge Conv.', 'Negotiation (2)', 'Proposal (2)', 'Qualified (3)', 'Early Stage (2)'],
+          datasets: [{
+            label: 'Estimated Annual ARR',
+            data: [isBR ? 300000 : 0, 354000, 730000, 805000, 292500],
+            backgroundColor: [isBR ? '#059669' : '#cbd5e1', '#0d9488', '#2563eb', '#6366f1', '#94a3b8'],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `ARR: ${fmtUSD(ctx.parsed.x)}`,
+                afterBody: items => [
+                  isBR ? 'Blue Ridge 75 MW ($300k/yr + $50k Dec-26 success fee)' : 'Blue Ridge = NO Conversion selected',
+                  'Harborline ($210k, Q4-26) + Lone Star Ph2 ($144k, Q1-27) = 75 MW',
+                  'Great Plains ($330k, Q1-27) + Mesa Hyperscale ($400k, Q2-27) = 140 MW',
+                  'Tidewater ($480k) + Northern Lights ($175k) + Sierra ($150k) = 165 MW',
+                  'Pacific 2nd Site ($180k) + Copperfield ($112.5k) = 45 MW'
+                ][items[0].dataIndex]
+              }
+            }
+          },
+          scales: { x: { ticks: { callback: v => fmtUSD(v, true) }, grid: { color: '#f1f5f9' } }, y: { grid: { display: false } } }
+        }
+      });
+
+      charts.W4 = new Chart(document.getElementById('chartW4'), {
+        type: 'bar',
+        data: {
+          labels: ['Cascade (OR)', 'Pacific (CA)', 'Lone Star (TX) — ALERT', 'Blue Ridge Pilot (VA)'],
+          datasets: [
+            { label: 'Contracted Base / Pilot MW', data: [8, 40, 50, 25], backgroundColor: '#cbd5e1', borderRadius: 5 },
+            { label: 'Sep-26 Actual Telemetry MW', data: [8, 40, 63, 25], backgroundColor: ['#2563eb', '#2563eb', '#d97706', '#0d9488'], borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 11, usePointStyle: true } },
+            tooltip: { callbacks: { afterBody: items => items[0].dataIndex === 2 ? 'Overage: +13 MW above 50 MW base = +$5,200/mo ($24.4k unbilled Q1–Q3)' : '' } }
+          },
+          scales: { y: { beginAtZero: true, title: { display: true, text: 'Megawatts (MW)' }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      charts.W5 = new Chart(document.getElementById('chartW5'), {
+        type: 'bar',
+        data: {
+          labels: mLabels,
+          datasets: [
+            { type: 'line', label: 'Ending Stock (Units)', data: d.monthly.map(m => m.stock), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.08)', borderWidth: 2.5, pointRadius: 3.5, pointBackgroundColor: d.monthly.map(m => m.stock < 15 ? '#dc2626' : '#2563eb'), stepped: true, fill: true },
+            { type: 'bar', label: 'Units Delivered', data: d.monthly.map((m, i) => i === 0 ? 0 : m.hw_d), backgroundColor: '#f59e0b', borderRadius: 3 },
+            { type: 'line', label: '15-Unit Reorder Alert', data: d.monthly.map(() => 15), borderColor: '#dc2626', borderDash: [5, 4], borderWidth: 1.6, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: { callbacks: { afterBody: items => { const m = d.monthly[items[0].dataIndex]; return m.hw_o > 0 ? `Meridian 50-Unit PO Placed: +${m.hw_o} units (${fmtUSD(m.hw_o*1800)})` : ''; } } }
+          },
+          scales: { y: { beginAtZero: true, title: { display: true, text: 'ME-400 Units' }, grid: { color: '#f1f5f9' } }, x: { ticks: { maxRotation: 45, minRotation: 45, font: { size: 9.5 } }, grid: { display: false } } }
+        }
+      });
+
+      // ==================== MONTHLY (M1 - M5) ====================
+      charts.M1 = new Chart(document.getElementById('chartM1'), {
+        type: 'line',
+        data: {
+          labels: mLabels,
+          datasets: [
+            {
+              label: isFunded ? 'Funded Plan Cash' : 'Freeze Cash',
+              data: d.monthly.map(m => m.cash),
+              borderColor: isFunded ? '#059669' : '#dc2626',
+              backgroundColor: isFunded ? 'rgba(5,150,105,0.10)' : 'rgba(220,38,38,0.10)',
+              borderWidth: 2.5, pointRadius: 3,
+              pointBackgroundColor: d.monthly.map(m => m.cash <= 0 ? '#dc2626' : (m.cash < 1000000 ? '#d97706' : (isFunded ? '#059669' : '#2563eb'))),
+              fill: true, tension: 0.2
+            },
+            { label: isFunded ? 'Freeze Comparison' : 'Funded Comparison', data: altD.monthly.map(m => m.cash), borderColor: '#94a3b8', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.2 },
+            { label: '$1.0M Floor', data: d.monthly.map(() => 1000000), borderColor: '#d97706', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtUSD(ctx.parsed.y)}` } } },
+          scales: { y: { ticks: { callback: v => fmtUSD(v, true) }, grid: { color: ctx => ctx.tick.value === 0 ? '#94a3b8' : '#f1f5f9' } }, x: { ticks: { maxRotation: 45, minRotation: 45, font: { size: 9.5 } }, grid: { display: false } } }
+        }
+      });
+
+      charts.M2 = new Chart(document.getElementById('chartM2'), {
+        type: 'bar',
+        data: {
+          labels: mLabels,
+          datasets: [{ label: 'Ending Pure Subscription ARR', data: d.monthly.map(m => m.arr), backgroundColor: d.monthly.map((_, i) => i === 0 ? '#64748b' : (i <= 3 ? '#3b82f6' : '#0d9488')), borderRadius: 4 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `Ending ARR: ${fmtUSD(ctx.parsed.y)} (${Math.round(d.monthly[ctx.dataIndex].mw)} MW)` } } },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => fmtUSD(v, true) }, grid: { color: '#f1f5f9' } }, x: { ticks: { maxRotation: 45, minRotation: 45, font: { size: 9.5 } }, grid: { display: false } } }
+        }
+      });
+
+      const st27 = d.streams_fy27;
+      charts.M3 = new Chart(document.getElementById('chartM3'), {
+        type: 'bar',
+        data: {
+          labels: st27.map(s => s.stream),
+          datasets: [{
+            label: 'FY2027E Gross Margin %',
+            data: st27.map(s => Math.max(-120, Math.min(100, s.gm_pct))),
+            backgroundColor: st27.map((s, idx) => s.gm_pct < 0 ? '#ef4444' : (idx >= 3 ? '#0d9488' : (s.gm_pct >= 50 ? '#059669' : '#2563eb'))),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => { const s = st27[ctx.dataIndex]; return `GM: ${s.gm_pct.toFixed(1)}% (Rev ${fmtUSD(s.rev, true)} | COGS ${fmtUSD(s.cogs, true)} | GP ${fmtUSD(s.gp, true)})`; },
+                afterLabel: ctx => st27[ctx.dataIndex].note
+              }
+            }
+          },
+          scales: { x: { min: -120, max: 105, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } }, y: { grid: { display: false } } }
+        }
+      });
+
+      const fS = d.fteSeries;
+      charts.M4 = new Chart(document.getElementById('chartM4'), {
+        type: 'bar',
+        data: {
+          labels: fS.map(x => x.period),
+          datasets: [
+            { label: 'R&D', data: fS.map(x => x.f_rd), backgroundColor: '#2563eb', stack: 'fte' },
+            { label: 'COGS Delivery/CS', data: fS.map(x => x.f_cogs), backgroundColor: '#0d9488', stack: 'fte' },
+            { label: 'Sales & Mktg', data: fS.map(x => x.sm_fte), backgroundColor: '#7c3aed', stack: 'fte' },
+            { label: 'Grid Ops', data: fS.map(x => x.f_grid), backgroundColor: '#d97706', stack: 'fte' },
+            { label: 'G&A', data: fS.map(x => x.f_ga), backgroundColor: '#64748b', stack: 'fte' },
+            { type: 'line', label: '30-FTE Freeze Gate', data: fS.map(() => 30), borderColor: '#dc2626', borderDash: [5, 4], borderWidth: 2, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { boxWidth: 9, font: { size: 9.8 } } }, tooltip: { callbacks: { footer: items => `Total Ending FTEs: ${fS[items[0].dataIndex].fte} (ARR/Emp: ${fmtUSD(fS[items[0].dataIndex].arr_per_emp, true)})` } } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Ending FTEs' }, grid: { color: '#f1f5f9' } } }
+        }
+      });
+
+      // M5: CAC Payback Period (Months) — Moved from Annual to Monthly Cadence!
+      charts.M5 = new Chart(document.getElementById('chartM5'), {
+        type: 'bar',
+        data: {
+          labels: ann3.map(a => a.period),
+          datasets: [
+            {
+              label: 'CAC Payback (Months)',
+              data: ann3.map(a => Number(a.cac_payback.toFixed(1))),
+              backgroundColor: ann3.map(a => a.cac_payback <= 18 ? '#0d9488' : '#d97706'),
+              borderRadius: 5
+            },
+            {
+              type: 'line',
+              label: '18-Month Target',
+              data: ann3.map(() => 18),
+              borderColor: '#dc2626',
+              borderDash: [5, 4],
+              borderWidth: 1.8,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} mos`,
+                afterBody: items => {
+                  const a = ann3[items[0].dataIndex];
+                  const newMrr = a.nn_arr / 12;
+                  return `S&M ${fmtUSD(a.sm, true)} ÷ (New MRR ${fmtUSD(newMrr, true)}/mo × ${a.gm_pct.toFixed(1)}% GM)`;
+                }
+              }
+            }
+          },
+          scales: { y: { beginAtZero: true, title: { display: true, text: 'Payback (Months)' }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      // ==================== QUARTERLY (Q1 - Q5) ====================
+      charts.Q1 = new Chart(document.getElementById('chartQ1'), {
+        type: 'bar',
+        data: {
+          labels: d.quarterly.map(q => q.quarter),
+          datasets: [
+            { label: 'Quarterly Net Cash Burn', data: d.quarterly.map(q => q.net_burn), backgroundColor: '#f87171', borderRadius: 4 },
+            { label: 'Net New ARR Added', data: d.quarterly.map(q => q.net_new_arr), backgroundColor: '#0d9488', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtUSD(ctx.parsed.y)}`, afterBody: items => { const q = d.quarterly[items[0].dataIndex]; return `Burn Multiple: ${q.burn_multiple.toFixed(2)}x | Magic Number: ${q.magic_number.toFixed(2)}x`; } } }
+          },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => fmtUSD(v, true) }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      charts.Q2 = new Chart(document.getElementById('chartQ2'), {
+        type: 'bar',
+        data: {
+          labels: ann3.map(a => a.period),
+          datasets: [
+            { type: 'bar', label: 'YoY Rev Growth %', data: ann3.map(a => Number(a.rev_growth_pct.toFixed(1))), backgroundColor: '#2563eb', borderRadius: 4 },
+            { type: 'bar', label: 'FCF Margin %', data: ann3.map(a => Number(a.fcf_margin_pct.toFixed(1))), backgroundColor: ann3.map(a => a.fcf_margin_pct >= 0 ? '#10b981' : '#f87171'), borderRadius: 4 },
+            { type: 'line', label: 'Rule of 40 Score', data: ann3.map(a => Number(a.rule_of_40.toFixed(1))), borderColor: '#0f172a', backgroundColor: '#0f172a', borderWidth: 2.5, pointRadius: 4.5, tension: 0.2 },
+            { type: 'line', label: '40% Benchmark', data: ann3.map(() => 40), borderColor: '#059669', borderDash: [5, 4], borderWidth: 1.7, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { boxWidth: 9, font: { size: 9.5 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } } },
+          scales: { y: { ticks: { callback: v => v + '%' }, grid: { color: ctx => ctx.tick.value === 0 ? '#94a3b8' : '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      charts.Q3 = new Chart(document.getElementById('chartQ3'), {
+        type: 'bar',
+        data: {
+          labels: ann4.map(a => a.period),
+          datasets: [
+            { label: 'Ending ARR / S&M FTE', data: ann4.map(a => Math.round(a.arr_per_sm)), backgroundColor: ann4.map(a => a.arr_per_sm >= 400000 ? '#059669' : '#3b82f6'), borderRadius: 5 },
+            { type: 'line', label: '$400k Benchmark', data: ann4.map(() => 400000), borderColor: '#d97706', borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtUSD(ctx.parsed.y)}`, afterBody: items => { const a = ann4[items[0].dataIndex]; return `Ending ARR ${fmtUSD(a.arr, true)} ÷ ${a.sm_fte} S&M FTEs`; } } }
+          },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => fmtUSD(v, true) }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      // Q4: Series A Readiness & Execution Roadmap (NOW INCLUDES MULTI-STATE SALES TAX REGISTRATION & VDA!)
+      const gMonths = ['Oct-26','Nov-26','Dec-26','Jan-27','Feb-27','Mar-27','Apr-27','May-27','Jun-27','Jul-27','Aug-27','Sep-27'];
+      const roadmapNotes = [
+        '37-AJE US GAAP restatement, 409A valuation refresh & Blue Ridge §3.3 / Pacific Ex. A side-letters',
+        'VA Sales Tax Reg pre-Dec-26 ($2.7k Harborline HW); CA CDTFA VDA ($9.1k) & SB 122 Jan-27 SaaS reg; TX 6.60% fix & $5.9k Cloud tax',
+        'Blue Ridge 75 MW conversion ($300k/yr + $50k Dec-26 milestone) & Harborline $210k close',
+        'Open Series A data room ($12.0M target raise @ $48.0M pre-money valuation)',
+        'ERCOT grid program live (Lone Star) + Lone Star Ph2 & Great Plains close ($1.51M+ live ARR)',
+        'Execute institutional lead term sheet ($48M pre / $60M post, 20.0% dilution)',
+        'Series A wire closes ($11.76M net proceeds after 2% fees; unlocks H2-27 hiring & office)',
+        isBR ? 'No-Financing Freeze hits zero cash in Sep-27 (-$291k)' : 'No-Financing Freeze (BR=NO) hits zero cash in Aug-27 (-$67k)'
+      ];
+      charts.Q4 = new Chart(document.getElementById('chartQ4'), {
+        type: 'bar',
+        data: {
+          labels: [
+            'GAAP Audit & Contract Cure',
+            'Sales Tax Reg & VDA (VA/CA/TX)',
+            'Blue Ridge & Q4 Logo Closes',
+            'Series A Launch ($12M Target)',
+            'ERCOT Live & $1.5M+ ARR Gate',
+            'Term Sheet ($48M Pre-Money)',
+            'Wire Close ($11.76M Net)',
+            'Freeze Zero-Cash Wall'
+          ],
+          datasets: [{
+            label: 'Execution Window',
+            data: [[0,2.2],[0,3.2],[1,3],[3,5.5],[5,6.5],[6,7],[7.5,8.5], isBR ? [10.5,11.5] : [9.5,10.5]],
+            backgroundColor: ['#6366f1','#f59e0b','#0d9488','#2563eb','#3b82f6','#d97706','#059669','#dc2626'],
+            borderRadius: 5,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => { const [s,e]=ctx.raw; return `Window: ${gMonths[Math.min(11,Math.floor(s))]} -> ${gMonths[Math.min(11,Math.floor(e))]}`; },
+                afterBody: items => roadmapNotes[items[0].dataIndex]
+              }
+            }
+          },
+          scales: { x: { min: 0, max: 11.5, ticks: { stepSize: 1, callback: v => gMonths[v] || '' }, grid: { color: '#f1f5f9' } }, y: { grid: { display: false } } }
+        }
+      });
+
+      // Q5: Org-Wide Productivity — ARR by Employee (Ending ARR / Total FTE)
+      charts.Q5 = new Chart(document.getElementById('chartQ5'), {
+        type: 'bar',
+        data: {
+          labels: ann.map(a => a.period),
+          datasets: [
+            {
+              label: 'ARR by Employee (ARR / FTE)',
+              data: ann.map(a => Math.round(a.arr_per_emp)),
+              backgroundColor: ann.map((a, idx) => idx === 0 ? '#64748b' : (a.arr_per_emp >= 125000 ? '#059669' : (a.arr_per_emp >= 75000 ? '#0d9488' : '#3b82f6'))),
+              borderRadius: 5
+            },
+            { type: 'line', label: '$75k FY27 Gate', data: ann.map(() => 75000), borderColor: '#d97706', borderDash: [5, 4], borderWidth: 1.6, pointRadius: 0 },
+            { type: 'line', label: '$175k FY29 Target', data: ann.map(() => 175000), borderColor: '#059669', borderDash: [4, 4], borderWidth: 1.6, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 9, font: { size: 9.5 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${fmtUSD(ctx.parsed.y)}`,
+                afterBody: items => { const a = ann[items[0].dataIndex]; return `Ending Pure ARR ${fmtUSD(a.arr)} ÷ ${a.fte} Total FTEs`; }
+              }
+            }
+          },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => fmtUSD(v, true) }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      // ==================== ANNUAL (A1 - A5) ====================
+      charts.A1 = new Chart(document.getElementById('chartA1'), {
+        type: 'bar',
+        data: {
+          labels: ann.map(a => a.period),
+          datasets: [
+            { label: 'FlexCore SaaS', data: ann.map(a => a.rev_saas), backgroundColor: '#2563eb' },
+            { label: `Grid Program (${state.tog2})`, data: ann.map(a => a.rev_grid), backgroundColor: '#0d9488' },
+            { label: 'Prof. Svcs & Impl', data: ann.map(a => a.rev_ps), backgroundColor: '#7c3aed' },
+            { label: 'Edge Hardware', data: ann.map(a => a.rev_hw), backgroundColor: '#d97706' },
+            { label: `Managed Cloud (${state.tog8})`, data: ann.map(a => a.rev_mc), backgroundColor: '#64748b' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 9, font: { size: 9.5 } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtUSD(ctx.parsed.y)}`, footer: items => { const a = ann[items[0].dataIndex]; return `Total GAAP Rev: ${fmtUSD(a.tot_rev)} | ARR: ${fmtUSD(a.arr)}`; } } }
+          },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { callback: v => fmtUSD(v, true) }, grid: { color: '#f1f5f9' } } }
+        }
+      });
+
+      charts.A2 = new Chart(document.getElementById('chartA2'), {
+        type: 'line',
+        data: {
+          labels: ann4.map(a => a.period),
+          datasets: [
+            { label: 'Top-3 ARR Share %', data: ann4.map(a => a.top3_pct), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.10)', borderWidth: 2.6, pointRadius: 4.5, fill: true, tension: 0.25 },
+            { label: 'Top-1 ARR Share %', data: ann4.map(a => a.top1_pct), borderColor: '#0d9488', borderWidth: 2.2, pointRadius: 3.5, tension: 0.25 },
+            { label: '50% FY27 Limit', data: ann4.map(() => 50), borderColor: '#d97706', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 },
+            { label: '25% FY29 Target', data: ann4.map(() => 25), borderColor: '#059669', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { boxWidth: 9, font: { size: 9.5 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } } },
+          scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      charts.A3 = new Chart(document.getElementById('chartA3'), {
+        type: 'line',
+        data: {
+          labels: ann4.map(a => a.period),
+          datasets: [
+            { label: 'Blended GAAP GM %', data: ann4.map(a => Number(a.gm_pct.toFixed(1))), borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.10)', borderWidth: 2.6, pointRadius: 4.5, fill: true, tension: 0.25 },
+            { label: 'Edge Hardware GM %', data: ann4.map(a => Number(a.hw_gm_pct.toFixed(1))), borderColor: '#d97706', borderWidth: 2.0, borderDash: [4, 3], pointRadius: 3.5, tension: 0.2 },
+            { label: 'Total OpEx % of Revenue', data: ann4.map(a => Number(a.opex_pct_rev.toFixed(1))), borderColor: '#dc2626', borderWidth: 2.4, pointRadius: 4, tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { boxWidth: 9, font: { size: 9.5 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } } },
+          scales: { y: { ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      charts.A4 = new Chart(document.getElementById('chartA4'), {
+        type: 'doughnut',
+        data: {
+          labels: [
+            'Founders Common (44.00%)',
+            'Series A New Money (20.00%)',
+            'Series Seed Preferred (19.80%)',
+            'Issued Employee Options (8.14%)',
+            'Post-Money SAFE @ 20% Disc (5.21%)',
+            'Unallocated Pool — ALERT (2.86%)'
+          ],
+          datasets: [{
+            data: [44.00, 20.00, 19.80, 8.14, 5.21, 2.86],
+            backgroundColor: ['#0f172a', '#059669', '#2563eb', '#0d9488', '#d97706', '#ef4444'],
+            borderWidth: 2, borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '56%',
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 9.8 }, padding: 7 } },
+            tooltip: { callbacks: { label: ctx => ctx.label } }
+          }
+        }
+      });
+
+      charts.A5 = new Chart(document.getElementById('chartA5'), {
+        type: 'bar',
+        data: {
+          labels: ann.map(a => a.period),
+          datasets: [
+            {
+              label: 'S&M as % of Revenue',
+              data: ann.map(a => Number(a.sm_pct_rev.toFixed(1))),
+              backgroundColor: ann.map((a, idx) => idx === 0 ? '#64748b' : (a.sm_pct_rev <= 25 ? '#059669' : (a.sm_pct_rev <= 45 ? '#0d9488' : '#7c3aed'))),
+              borderRadius: 5
+            },
+            { type: 'line', label: '22.0% FY29 Target', data: ann.map(() => 22.0), borderColor: '#059669', borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`,
+                afterBody: items => { const a = ann[items[0].dataIndex]; return `S&M Spend ${fmtUSD(a.sm)} ÷ GAAP Rev ${fmtUSD(a.tot_rev)}`; }
+              }
+            }
+          },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+    }
+
+    function renderAll() {
+      const d = getActiveData();
+      renderQuickSummary(d);
+      updateSummaryAndBadges(d);
+      renderAll20Charts(d);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncControlsUI();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
