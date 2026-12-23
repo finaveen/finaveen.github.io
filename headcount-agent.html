@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Headcount Intelligence Agent | Naveen Ramdurg, Chartered Accountant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+      --accent: #0d9488; --accent-soft: #f0fdfa;
+      --nav-bg: rgba(248, 250, 252, 0.98);
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #f8fafc; --muted: #94a3b8; --border: #1f2937;
+      --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.14);
+      --nav-bg: rgba(11, 17, 32, 0.98);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+      padding-top: 104px;
+      transition: background 0.25s, color 0.25s;
+    }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Fixed Top Header */
+    .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; width: 100%; }
+    .contact-banner {
+      background: #060a14; color: #e2e8f0; font-size: 12.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .contact-banner-inner {
+      max-width: 1120px; margin: 0 auto; padding: 8px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .contact-banner a { color: #5eead4; text-decoration: none; font-weight: 500; }
+    .contact-banner a:hover { text-decoration: underline; }
+    .contact-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+
+    nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 20px; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 600;
+      padding: 6px 10px; border-radius: 7px; transition: all 0.15s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); background: var(--accent-soft); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 40px 24px 56px; }
+
+    /* Page Heading */
+    .back-link {
+      display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent);
+      text-decoration: none; margin-bottom: 14px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .page-head { margin-bottom: 24px; }
+    .page-head h1 { font-size: clamp(26px, 4vw, 36px); margin-bottom: 6px; }
+    .page-head p { color: var(--muted); font-size: 14.5px; }
+
+    /* Controls Bar */
+    .controls-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 24px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .run-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    }
+    .play-btn {
+      border: 1px solid var(--accent); background: var(--accent); color: #ffffff;
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; font-family: inherit;
+    }
+    .play-btn:hover { filter: brightness(1.08); }
+
+    /* 4-Stage Pipeline Grid */
+    .pipeline {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 960px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .pipeline { grid-template-columns: 1fr; } }
+
+    .stage {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between;
+      opacity: 0.45; transform: translateY(4px);
+      transition: all 0.35s ease;
+    }
+    .stage.active {
+      opacity: 1; transform: translateY(0);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 26px rgba(20, 184, 166, 0.15);
+    }
+    .stage.done {
+      opacity: 1; transform: translateY(0);
+      border-color: rgba(20, 184, 166, 0.45);
+    }
+
+    .stage-top {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .stage-num {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 6px;
+    }
+    .stage-status { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .stage.done .stage-status, .stage.active .stage-status { color: var(--accent); }
+
+    .stage h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .stage-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+
+    /* Inner Check Lists */
+    .check-list { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 12px; font-weight: 500;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      transition: all 0.25s;
+    }
+    .check-item.ok { border-color: rgba(20, 184, 166, 0.4); }
+    .pill {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--accent); white-space: nowrap;
+    }
+
+    /* Output Signal Box */
+    .signal-box {
+      background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px;
+      padding: 14px; text-align: center;
+    }
+    .signal-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; padding: 4px 10px; border-radius: 999px;
+      background: var(--accent); color: #ffffff; margin-bottom: 8px;
+    }
+    .signal-text { font-size: 12.5px; color: var(--text); font-weight: 500; }
+
+    /* Single Consolidation Banner */
+    .consolidation-banner {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+      border: 1px solid var(--accent); border-radius: 14px;
+      padding: 22px 24px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .consolidation-num {
+      font-size: 26px; font-weight: 700; color: var(--accent); white-space: nowrap;
+    }
+    .consolidation-copy { flex: 1; min-width: 240px; }
+    .consolidation-copy h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 3px; }
+    .consolidation-copy p { font-size: 13.5px; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 36px; text-align: center;
+      font-size: 13px; color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    .theme-wrap { margin-top: 14px; }
+    .theme-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    }
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Mobile Optimization */
+    @media (max-width: 640px) {
+      .contact-banner-inner {
+        padding: 6px 12px; justify-content: center; text-align: center; font-size: 11px; gap: 4px;
+      }
+      .contact-items { justify-content: center; gap: 6px 12px; }
+      .banner-loc { display: none; }
+      .nav-inner { flex-direction: column; padding: 10px 14px; gap: 8px; }
+      .brand { font-size: 15.5px; text-align: center; }
+      .nav-links { width: 100%; justify-content: center; gap: 8px; flex-wrap: wrap; }
+      .nav-links a { font-size: 13px; padding: 5px 10px; }
+      .container { padding: 24px 16px 40px; }
+      .controls-bar { flex-direction: column; align-items: stretch; }
+      .run-badge, .play-btn { justify-content: center; text-align: center; width: 100%; }
+      .consolidation-banner { flex-direction: column; text-align: center; padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FIXED TOP HEADER -->
+  <header class="site-header" id="siteHeader">
+    <div class="contact-banner">
+      <div class="contact-banner-inner">
+        <div class="contact-items">
+          <span>📧 <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a></span>
+          <span>📞 <a href="tel:+916360713831">+91 63607 13831</a></span>
+          <span>💼 <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">linkedin.com/in/naveen-ramdurg</a></span>
+        </div>
+        <div class="banner-loc">Bengaluru, India &bull; Chartered Accountant (ICAI)</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-inner">
+        <a href="index.html" class="brand serif">Naveen Ramdurg, <span>Chartered Accountant</span></a>
+        <div class="nav-links">
+          <a href="index.html">Resume</a>
+          <a href="case-study.html">Case Study</a>
+          <a href="blog.html">Blog</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <a href="index.html" class="back-link">&larr; Back to Resume</a>
+
+    <div class="page-head">
+      <h1 class="serif">Headcount Intelligence Agent</h1>
+      <p>Live visual of how a Gemini-powered workforce analytics agent connects HR and Finance data to speed up headcount movement decisions and surface cost-optimization levers.</p>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls-bar">
+      <div class="run-badge">✓ Workforce Intelligence Run</div>
+      <button class="play-btn" onclick="runAnimation()">▶ Replay Workflow</button>
+    </div>
+
+    <!-- 4-STAGE WORKFLOW -->
+    <div class="pipeline">
+
+      <!-- STAGE 1 -->
+      <div class="stage" id="stage1">
+        <div>
+          <div class="stage-top">
+            <span class="stage-num mono">Stage 01</span>
+            <span class="stage-status" id="st1">Waiting</span>
+          </div>
+          <h3>Workforce Data Sync</h3>
+          <p class="stage-desc">Unifies live headcount, hiring, and payroll data across HR and FP&amp;A trackers.</p>
+        </div>
+        <div class="check-list">
+          <div class="check-item" id="s1-1">
+            <span>Active Roster &amp; Cost Centers</span>
+            <span class="pill mono" id="s1-1-p">—</span>
+          </div>
+          <div class="check-item" id="s1-2">
+            <span>Open Requisitions &amp; Backfills</span>
+            <span class="pill mono" id="s1-2-p">—</span>
+          </div>
+          <div class="check-item" id="s1-3">
+            <span>Approved Headcount Budget</span>
+            <span class="pill mono" id="s1-3-p">—</span>
+          </div>
+          <div class="check-item" id="s1-4">
+            <span>Regional Compensation Rates</span>
+            <span class="pill mono" id="s1-4-p">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 2 -->
+      <div class="stage" id="stage2">
+        <div>
+          <div class="stage-top">
+            <span class="stage-num mono">Stage 02</span>
+            <span class="stage-status" id="st2">Waiting</span>
+          </div>
+          <h3>Movement &amp; Variance Check</h3>
+          <p class="stage-desc">Tracks internal transfers, new hires, and attrition against the approved budget plan.</p>
+        </div>
+        <div class="check-list">
+          <div class="check-item" id="s2-1">
+            <span>New Hires &amp; Backfill Status</span>
+            <span class="pill mono" id="s2-1-p">—</span>
+          </div>
+          <div class="check-item" id="s2-2">
+            <span>Transfers &amp; Role Movements</span>
+            <span class="pill mono" id="s2-2-p">—</span>
+          </div>
+          <div class="check-item" id="s2-3">
+            <span>Budget vs. Actual FTE Gap</span>
+            <span class="pill mono" id="s2-3-p">—</span>
+          </div>
+          <div class="check-item" id="s2-4">
+            <span>Monthly Payroll Run-Rate</span>
+            <span class="pill mono" id="s2-4-p">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 3 -->
+      <div class="stage" id="stage3">
+        <div>
+          <div class="stage-top">
+            <span class="stage-num mono">Stage 03</span>
+            <span class="stage-status" id="st3">Waiting</span>
+          </div>
+          <h3>Gemini Cost-Lever Scan</h3>
+          <p class="stage-desc">Evaluates workforce efficiency and flags immediate cost-optimization opportunities.</p>
+        </div>
+        <div class="check-list">
+          <div class="check-item" id="s3-1">
+            <span>Delayed Hiring Savings</span>
+            <span class="pill mono" id="s3-1-p">—</span>
+          </div>
+          <div class="check-item" id="s3-2">
+            <span>Location &amp; Grade Mix Levers</span>
+            <span class="pill mono" id="s3-2-p">—</span>
+          </div>
+          <div class="check-item" id="s3-3">
+            <span>Reallocation Headroom</span>
+            <span class="pill mono" id="s3-3-p">—</span>
+          </div>
+          <div class="check-item" id="s3-4">
+            <span>Quick Decision Summary</span>
+            <span class="pill mono" id="s3-4-p">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 4 -->
+      <div class="stage" id="stage4">
+        <div>
+          <div class="stage-top">
+            <span class="stage-num mono">Stage 04</span>
+            <span class="stage-status" id="st4">Waiting</span>
+          </div>
+          <h3>Decision Intelligence</h3>
+          <p class="stage-desc">Delivers 1-place headcount movement clarity and cost-saving levers for leadership.</p>
+        </div>
+        <div class="signal-box">
+          <div class="signal-badge mono" id="finalBadge">PENDING</div>
+          <div class="signal-text" id="finalText">Analyzing workforce data and cost levers...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SINGLE CONSOLIDATION BADGE -->
+    <div class="consolidation-banner">
+      <div class="consolidation-num mono">HR + Finance &rarr; 1 Agent</div>
+      <div class="consolidation-copy">
+        <h4>Faster Headcount Decisions &amp; Cost Optimization</h4>
+        <p>Earlier, headcount movements, open requisitions, and payroll run-rates had to be manually reconciled across disconnected trackers — now 1 Gemini AI agent surfaces movement decisions and cost-optimization levers instantly.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="container" style="padding:0 24px;">
+      <div>
+        &copy; <span id="yr"></span> Naveen Ramdurg, Chartered Accountant &bull;
+        <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a> &bull;
+        <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">LinkedIn</a>
+      </div>
+      <div class="theme-wrap">
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Switch to Light Mode</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    function syncHeaderOffset() {
+      const hdr = document.getElementById('siteHeader');
+      if (hdr) document.body.style.paddingTop = hdr.offsetHeight + 'px';
+    }
+    window.addEventListener('load', syncHeaderOffset);
+    window.addEventListener('resize', syncHeaderOffset);
+    syncHeaderOffset();
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtn').textContent =
+        theme === 'dark' ? '☀️ Switch to Light Mode' : '🌙 Switch to Dark Mode';
+    }
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', next);
+      applyTheme(next);
+    }
+    applyTheme(localStorage.getItem('theme') || 'dark');
+
+    let timers = [];
+
+    function clearTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+    }
+
+    function resetUI() {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('stage' + i).className = 'stage';
+        document.getElementById('st' + i).textContent = 'Waiting';
+      }
+      ['s1-1','s1-2','s1-3','s1-4','s2-1','s2-2','s2-3','s2-4','s3-1','s3-2','s3-3','s3-4'].forEach(id => {
+        document.getElementById(id).className = 'check-item';
+        document.getElementById(id + '-p').textContent = '—';
+      });
+      document.getElementById('finalBadge').textContent = 'PENDING';
+      document.getElementById('finalText').textContent = 'Analyzing workforce data and cost levers...';
+    }
+
+    function runAnimation() {
+      clearTimers();
+      resetUI();
+
+      // Stage 1: Workforce Data Sync
+      timers.push(setTimeout(() => {
+        document.getElementById('stage1').className = 'stage active';
+        document.getElementById('st1').textContent = 'Syncing...';
+      }, 200));
+
+      ['s1-1','s1-2','s1-3','s1-4'].forEach((id, idx) => {
+        timers.push(setTimeout(() => {
+          document.getElementById(id).classList.add('ok');
+          document.getElementById(id + '-p').textContent = 'SYNCED';
+          if (idx === 3) document.getElementById('st1').textContent = 'Unified';
+        }, 450 + idx * 240));
+      });
+
+      // Stage 2: Movement & Variance Check
+      timers.push(setTimeout(() => {
+        document.getElementById('stage1').className = 'stage done';
+        document.getElementById('stage2').className = 'stage active';
+        document.getElementById('st2').textContent = 'Reconciling...';
+      }, 1550));
+
+      const s2Labels = ['TRACKED', 'MAPPED', 'CHECKED', 'UPDATED'];
+      ['s2-1','s2-2','s2-3','s2-4'].forEach((id, idx) => {
+        timers.push(setTimeout(() => {
+          document.getElementById(id).classList.add('ok');
+          document.getElementById(id + '-p').textContent = s2Labels[idx];
+          if (idx === 3) document.getElementById('st2').textContent = 'Reconciled';
+        }, 1800 + idx * 250));
+      });
+
+      // Stage 3: Gemini Cost-Lever Scan
+      timers.push(setTimeout(() => {
+        document.getElementById('stage2').className = 'stage done';
+        document.getElementById('stage3').className = 'stage active';
+        document.getElementById('st3').textContent = 'Scanning...';
+      }, 2950));
+
+      const s3Labels = ['SPOTTED', 'RANKED', 'QUANTIFIED', 'DRAFTED'];
+      ['s3-1','s3-2','s3-3','s3-4'].forEach((id, idx) => {
+        timers.push(setTimeout(() => {
+          document.getElementById(id).classList.add('ok');
+          document.getElementById(id + '-p').textContent = s3Labels[idx];
+          if (idx === 3) document.getElementById('st3').textContent = 'Complete';
+        }, 3200 + idx * 260));
+      });
+
+      // Stage 4: Decision Intelligence
+      timers.push(setTimeout(() => {
+        document.getElementById('stage3').className = 'stage done';
+        document.getElementById('stage4').className = 'stage active';
+        document.getElementById('st4').textContent = 'Ready';
+        document.getElementById('finalBadge').textContent = '✓ DECISION BRIEF READY';
+        document.getElementById('finalText').textContent = 'Headcount movement plan & cost-optimization levers consolidated in 1 executive view.';
+      }, 4450));
+    }
+
+    window.addEventListener('load', runAnimation);
+  </script>
+</body>
+</html>
