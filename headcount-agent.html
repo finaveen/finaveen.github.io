@@ -12,6 +12,7 @@
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
       --text: #0f172a; --muted: #475569; --border: #e2e8f0;
       --accent: #0d9488; --accent-soft: #f0fdfa;
+      --amber: #d97706; --amber-soft: #fffbeb;
       --nav-bg: rgba(248, 250, 252, 0.98);
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
@@ -19,6 +20,7 @@
       --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
       --text: #f8fafc; --muted: #94a3b8; --border: #1f2937;
       --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.14);
+      --amber: #f59e0b; --amber-soft: rgba(245, 158, 11, 0.14);
       --nav-bg: rgba(11, 17, 32, 0.98);
       --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
     }
@@ -84,17 +86,23 @@
       padding: 12px 16px; margin-bottom: 24px; box-shadow: var(--shadow);
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .run-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
-      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
-    }
-    .play-btn {
-      border: 1px solid var(--accent); background: var(--accent); color: #ffffff;
-      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ctrl-btn {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
       cursor: pointer; transition: all 0.15s; font-family: inherit;
     }
-    .play-btn:hover { filter: brightness(1.08); }
+    .ctrl-btn:hover { color: var(--text); border-color: var(--accent); }
+    .ctrl-btn.active-std {
+      background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+    }
+    .ctrl-btn.active-new {
+      background: var(--amber-soft); color: var(--amber); border-color: var(--amber);
+    }
+    .ctrl-btn.play-btn {
+      background: var(--accent); color: #ffffff; border-color: var(--accent);
+    }
+    .ctrl-btn.play-btn:hover { filter: brightness(1.08); }
 
     /* 4-Stage Pipeline Grid */
     .pipeline {
@@ -120,6 +128,11 @@
       opacity: 1; transform: translateY(0);
       border-color: rgba(20, 184, 166, 0.45);
     }
+    .stage.flagged {
+      opacity: 1; transform: translateY(0);
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px var(--amber), 0 8px 26px rgba(245, 158, 11, 0.15);
+    }
 
     .stage-top {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
@@ -128,13 +141,27 @@
       font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
       color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 6px;
     }
+    .stage.flagged .stage-num { color: var(--amber); background: var(--amber-soft); }
     .stage-status { font-size: 11.5px; font-weight: 600; color: var(--muted); }
     .stage.done .stage-status, .stage.active .stage-status { color: var(--accent); }
+    .stage.flagged .stage-status { color: var(--amber); }
 
     .stage h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
     .stage-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
 
-    /* Inner Check Lists */
+    /* Inner Data & Check Lists */
+    .data-box {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 12px;
+    }
+    .data-row {
+      display: flex; justify-content: space-between; gap: 8px; padding: 4px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+    }
+    .data-row:last-child { border-bottom: none; }
+    .data-k { color: var(--muted); }
+    .data-v { font-weight: 600; text-align: right; }
+
     .check-list { display: flex; flex-direction: column; gap: 8px; }
     .check-item {
       background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px;
@@ -143,21 +170,27 @@
       transition: all 0.25s;
     }
     .check-item.ok { border-color: rgba(20, 184, 166, 0.4); }
+    .check-item.warn { border-color: rgba(245, 158, 11, 0.55); color: var(--amber); }
     .pill {
       font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
       color: var(--accent); white-space: nowrap;
     }
+    .pill-warn { color: var(--amber); }
 
     /* Output Signal Box */
     .signal-box {
       background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px;
       padding: 14px; text-align: center;
     }
+    .stage.flagged .signal-box {
+      background: var(--amber-soft); border-color: var(--amber);
+    }
     .signal-badge {
       display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.6px; padding: 4px 10px; border-radius: 999px;
       background: var(--accent); color: #ffffff; margin-bottom: 8px;
     }
+    .stage.flagged .signal-badge { background: var(--amber); color: #0f172a; }
     .signal-text { font-size: 12.5px; color: var(--text); font-weight: 500; }
 
     /* Single Consolidation Banner */
@@ -200,7 +233,8 @@
       .nav-links a { font-size: 13px; padding: 5px 10px; }
       .container { padding: 24px 16px 40px; }
       .controls-bar { flex-direction: column; align-items: stretch; }
-      .run-badge, .play-btn { justify-content: center; text-align: center; width: 100%; }
+      .btn-group { width: 100%; }
+      .ctrl-btn { flex: 1; text-align: center; font-size: 12px; padding: 8px 10px; }
       .consolidation-banner { flex-direction: column; text-align: center; padding: 18px 16px; }
     }
   </style>
@@ -235,14 +269,19 @@
     <a href="index.html" class="back-link">&larr; Back to Resume</a>
 
     <div class="page-head">
-      <h1 class="serif">Headcount Intelligence Agent</h1>
-      <p>Live visual of how a Gemini-powered workforce analytics agent connects HR and Finance data to speed up headcount movement decisions and surface cost-optimization levers.</p>
+      <h1 class="serif">Headcount Intelligence Agent (Gemini Gem)</h1>
+      <p>Live visual of how a custom EMEA FP&amp;A Gemini Gem reads headcount discussions from Gmail, audits employee tagging against the SAC HC Report, and recommends exact variable movements or new creations.</p>
     </div>
 
     <!-- CONTROLS -->
     <div class="controls-bar">
-      <div class="run-badge">✓ Workforce Intelligence Run</div>
-      <button class="play-btn" onclick="runAnimation()">▶ Replay Workflow</button>
+      <div class="btn-group">
+        <button class="ctrl-btn active-std" id="btnStd" onclick="setMode('move')">✓ Existing Variable Move</button>
+        <button class="ctrl-btn" id="btnNew" onclick="setMode('create')">✦ New Variable Needed</button>
+      </div>
+      <div class="btn-group">
+        <button class="ctrl-btn play-btn" onclick="runAnimation()">▶ Replay Workflow</button>
+      </div>
     </div>
 
     <!-- 4-STAGE WORKFLOW -->
@@ -255,26 +294,14 @@
             <span class="stage-num mono">Stage 01</span>
             <span class="stage-status" id="st1">Waiting</span>
           </div>
-          <h3>Workforce Data Sync</h3>
-          <p class="stage-desc">Unifies live headcount, hiring, and payroll data across HR and FP&amp;A trackers.</p>
+          <h3>Gmail Discussion Intake</h3>
+          <p class="stage-desc">Identifies the employee(s) under discussion and the requested movement from EMEA headcount email threads.</p>
         </div>
-        <div class="check-list">
-          <div class="check-item" id="s1-1">
-            <span>Active Roster &amp; Cost Centers</span>
-            <span class="pill mono" id="s1-1-p">—</span>
-          </div>
-          <div class="check-item" id="s1-2">
-            <span>Open Requisitions &amp; Backfills</span>
-            <span class="pill mono" id="s1-2-p">—</span>
-          </div>
-          <div class="check-item" id="s1-3">
-            <span>Approved Headcount Budget</span>
-            <span class="pill mono" id="s1-3-p">—</span>
-          </div>
-          <div class="check-item" id="s1-4">
-            <span>Regional Compensation Rates</span>
-            <span class="pill mono" id="s1-4-p">—</span>
-          </div>
+        <div class="data-box mono">
+          <div class="data-row"><span class="data-k">Source:</span><span class="data-v">Gmail Thread</span></div>
+          <div class="data-row"><span class="data-k">Region:</span><span class="data-v">EMEA</span></div>
+          <div class="data-row"><span class="data-k">Request:</span><span class="data-v" id="reqType" style="color:var(--accent);">CC &amp; JF Shift</span></div>
+          <div class="data-row"><span class="data-k">Rules:</span><span class="data-v">Task Doc</span></div>
         </div>
       </div>
 
@@ -285,25 +312,21 @@
             <span class="stage-num mono">Stage 02</span>
             <span class="stage-status" id="st2">Waiting</span>
           </div>
-          <h3>Movement &amp; Variance Check</h3>
-          <p class="stage-desc">Tracks internal transfers, new hires, and attrition against the approved budget plan.</p>
+          <h3>SAC HC Report Lookup</h3>
+          <p class="stage-desc">Matches the employee in the latest <em>EMEA &amp; LATAM Sales SAC HC Report</em> (adapting to dynamic file dates) and task guidelines.</p>
         </div>
         <div class="check-list">
           <div class="check-item" id="s2-1">
-            <span>New Hires &amp; Backfill Status</span>
+            <span>Latest SAC HC Report</span>
             <span class="pill mono" id="s2-1-p">—</span>
           </div>
           <div class="check-item" id="s2-2">
-            <span>Transfers &amp; Role Movements</span>
+            <span>Employee Record Match</span>
             <span class="pill mono" id="s2-2-p">—</span>
           </div>
           <div class="check-item" id="s2-3">
-            <span>Budget vs. Actual FTE Gap</span>
+            <span>FP&amp;A Task Google Doc</span>
             <span class="pill mono" id="s2-3-p">—</span>
-          </div>
-          <div class="check-item" id="s2-4">
-            <span>Monthly Payroll Run-Rate</span>
-            <span class="pill mono" id="s2-4-p">—</span>
           </div>
         </div>
       </div>
@@ -315,24 +338,24 @@
             <span class="stage-num mono">Stage 03</span>
             <span class="stage-status" id="st3">Waiting</span>
           </div>
-          <h3>Gemini Cost-Lever Scan</h3>
-          <p class="stage-desc">Evaluates workforce efficiency and flags immediate cost-optimization opportunities.</p>
+          <h3>Tagging &amp; Variable Audit</h3>
+          <p class="stage-desc">Audits current employee tagging across Cost Centre, Job Family, Area, and Region against target structure.</p>
         </div>
         <div class="check-list">
           <div class="check-item" id="s3-1">
-            <span>Delayed Hiring Savings</span>
+            <span>Cost Centre (CC) Tag</span>
             <span class="pill mono" id="s3-1-p">—</span>
           </div>
           <div class="check-item" id="s3-2">
-            <span>Location &amp; Grade Mix Levers</span>
+            <span>Job Family (JF) Mapping</span>
             <span class="pill mono" id="s3-2-p">—</span>
           </div>
           <div class="check-item" id="s3-3">
-            <span>Reallocation Headroom</span>
+            <span>Area &amp; Region Alignment</span>
             <span class="pill mono" id="s3-3-p">—</span>
           </div>
           <div class="check-item" id="s3-4">
-            <span>Quick Decision Summary</span>
+            <span>Target Variable Existence</span>
             <span class="pill mono" id="s3-4-p">—</span>
           </div>
         </div>
@@ -345,12 +368,12 @@
             <span class="stage-num mono">Stage 04</span>
             <span class="stage-status" id="st4">Waiting</span>
           </div>
-          <h3>Decision Intelligence</h3>
-          <p class="stage-desc">Delivers 1-place headcount movement clarity and cost-saving levers for leadership.</p>
+          <h3>Movement Commentary</h3>
+          <p class="stage-desc">Outputs clear FP&amp;A action commentary on which variables to update—or newly create.</p>
         </div>
         <div class="signal-box">
           <div class="signal-badge mono" id="finalBadge">PENDING</div>
-          <div class="signal-text" id="finalText">Analyzing workforce data and cost levers...</div>
+          <div class="signal-text" id="finalText">Reviewing current employee tagging...</div>
         </div>
       </div>
 
@@ -358,10 +381,10 @@
 
     <!-- SINGLE CONSOLIDATION BADGE -->
     <div class="consolidation-banner">
-      <div class="consolidation-num mono">HR + Finance &rarr; 1 Agent</div>
+      <div class="consolidation-num mono">Gmail + SAC HC &rarr; 1 Gem</div>
       <div class="consolidation-copy">
-        <h4>Faster Headcount Decisions &amp; Cost Optimization</h4>
-        <p>Earlier, headcount movements, open requisitions, and payroll run-rates had to be manually reconciled across disconnected trackers — now 1 Gemini AI agent surfaces movement decisions and cost-optimization levers instantly.</p>
+        <h4>Instant EMEA Headcount Tagging &amp; Movement Decisions</h4>
+        <p>Earlier, every headcount movement required manually cross-checking Gmail threads against large SAC HC spreadsheets across Cost Centres, Job Families, Areas, and Regions — now 1 Gemini Gem audits current tagging and delivers exact movement or new-variable recommendations.</p>
       </div>
     </div>
 
@@ -403,6 +426,7 @@
     }
     applyTheme(localStorage.getItem('theme') || 'dark');
 
+    let mode = 'move';
     let timers = [];
 
     function clearTimers() {
@@ -410,77 +434,91 @@
       timers = [];
     }
 
+    function setMode(m) {
+      mode = m;
+      document.getElementById('btnStd').className = 'ctrl-btn' + (m === 'move' ? ' active-std' : '');
+      document.getElementById('btnNew').className = 'ctrl-btn' + (m === 'create' ? ' active-new' : '');
+      runAnimation();
+    }
+
     function resetUI() {
       for (let i = 1; i <= 4; i++) {
         document.getElementById('stage' + i).className = 'stage';
         document.getElementById('st' + i).textContent = 'Waiting';
       }
-      ['s1-1','s1-2','s1-3','s1-4','s2-1','s2-2','s2-3','s2-4','s3-1','s3-2','s3-3','s3-4'].forEach(id => {
+      ['s2-1','s2-2','s2-3','s3-1','s3-2','s3-3','s3-4'].forEach(id => {
         document.getElementById(id).className = 'check-item';
-        document.getElementById(id + '-p').textContent = '—';
+        const p = document.getElementById(id + '-p');
+        p.className = 'pill mono';
+        p.textContent = '—';
       });
+      document.getElementById('reqType').textContent = mode === 'move' ? 'CC & JF Shift' : 'New Area Tag';
+      document.getElementById('reqType').style.color = mode === 'move' ? 'var(--accent)' : 'var(--amber)';
       document.getElementById('finalBadge').textContent = 'PENDING';
-      document.getElementById('finalText').textContent = 'Analyzing workforce data and cost levers...';
+      document.getElementById('finalText').textContent = 'Reviewing current employee tagging...';
     }
 
     function runAnimation() {
       clearTimers();
       resetUI();
 
-      // Stage 1: Workforce Data Sync
+      // Stage 1: Gmail Intake
       timers.push(setTimeout(() => {
         document.getElementById('stage1').className = 'stage active';
-        document.getElementById('st1').textContent = 'Syncing...';
+        document.getElementById('st1').textContent = 'Captured';
       }, 200));
 
-      ['s1-1','s1-2','s1-3','s1-4'].forEach((id, idx) => {
-        timers.push(setTimeout(() => {
-          document.getElementById(id).classList.add('ok');
-          document.getElementById(id + '-p').textContent = 'SYNCED';
-          if (idx === 3) document.getElementById('st1').textContent = 'Unified';
-        }, 450 + idx * 240));
-      });
-
-      // Stage 2: Movement & Variance Check
+      // Stage 2: SAC HC Report Lookup
       timers.push(setTimeout(() => {
         document.getElementById('stage1').className = 'stage done';
         document.getElementById('stage2').className = 'stage active';
-        document.getElementById('st2').textContent = 'Reconciling...';
-      }, 1550));
+        document.getElementById('st2').textContent = 'Searching...';
+      }, 950));
 
-      const s2Labels = ['TRACKED', 'MAPPED', 'CHECKED', 'UPDATED'];
-      ['s2-1','s2-2','s2-3','s2-4'].forEach((id, idx) => {
+      const s2Labels = ['LOADED', 'MATCHED', 'APPLIED'];
+      ['s2-1','s2-2','s2-3'].forEach((id, idx) => {
         timers.push(setTimeout(() => {
           document.getElementById(id).classList.add('ok');
           document.getElementById(id + '-p').textContent = s2Labels[idx];
-          if (idx === 3) document.getElementById('st2').textContent = 'Reconciled';
-        }, 1800 + idx * 250));
+          if (idx === 2) document.getElementById('st2').textContent = 'Located';
+        }, 1250 + idx * 280));
       });
 
-      // Stage 3: Gemini Cost-Lever Scan
+      // Stage 3: Tagging & Variable Audit
       timers.push(setTimeout(() => {
         document.getElementById('stage2').className = 'stage done';
         document.getElementById('stage3').className = 'stage active';
-        document.getElementById('st3').textContent = 'Scanning...';
-      }, 2950));
+        document.getElementById('st3').textContent = 'Auditing...';
+      }, 2250));
 
-      const s3Labels = ['SPOTTED', 'RANKED', 'QUANTIFIED', 'DRAFTED'];
+      const s3MoveLabels = ['RETAG CC', 'RETAG JF', 'ALIGNED', 'EXISTS'];
+      const s3CreateLabels = ['VERIFIED', 'VERIFIED', 'GAP FOUND', 'MISSING'];
       ['s3-1','s3-2','s3-3','s3-4'].forEach((id, idx) => {
         timers.push(setTimeout(() => {
-          document.getElementById(id).classList.add('ok');
-          document.getElementById(id + '-p').textContent = s3Labels[idx];
-          if (idx === 3) document.getElementById('st3').textContent = 'Complete';
-        }, 3200 + idx * 260));
+          const isWarn = (mode === 'create' && (idx === 2 || idx === 3));
+          document.getElementById(id).classList.add(isWarn ? 'warn' : 'ok');
+          const p = document.getElementById(id + '-p');
+          p.className = 'pill mono' + (isWarn ? ' pill-warn' : '');
+          p.textContent = mode === 'move' ? s3MoveLabels[idx] : s3CreateLabels[idx];
+          if (idx === 3) {
+            document.getElementById('st3').textContent = mode === 'move' ? 'Analyzed' : 'Gap Flagged';
+          }
+        }, 2550 + idx * 300));
       });
 
-      // Stage 4: Decision Intelligence
+      // Stage 4: Movement Commentary
       timers.push(setTimeout(() => {
-        document.getElementById('stage3').className = 'stage done';
-        document.getElementById('stage4').className = 'stage active';
-        document.getElementById('st4').textContent = 'Ready';
-        document.getElementById('finalBadge').textContent = '✓ DECISION BRIEF READY';
-        document.getElementById('finalText').textContent = 'Headcount movement plan & cost-optimization levers consolidated in 1 executive view.';
-      }, 4450));
+        document.getElementById('stage3').className = mode === 'move' ? 'stage done' : 'stage flagged';
+        document.getElementById('stage4').className = mode === 'move' ? 'stage active' : 'stage flagged';
+        document.getElementById('st4').textContent = mode === 'move' ? 'Action Ready' : 'Create New';
+        if (mode === 'move') {
+          document.getElementById('finalBadge').textContent = '✓ MOVE CC & JOB FAMILY';
+          document.getElementById('finalText').textContent = 'Commentary ready: Update employee Cost Centre & Job Family to align with EMEA territory.';
+        } else {
+          document.getElementById('finalBadge').textContent = '✦ CREATE NEW VARIABLE';
+          document.getElementById('finalText').textContent = 'Target Area/CC variable does not exist in SAC HC Report — create new variable before moving employee.';
+        }
+      }, 3950));
     }
 
     window.addEventListener('load', runAnimation);
