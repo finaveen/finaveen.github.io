@@ -30,33 +30,21 @@
     body {
       font-family: 'Inter', -apple-system, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.6;
-      padding-top: 104px;
+      padding-top: 64px;
       transition: background 0.25s, color 0.25s;
     }
     .serif { font-family: 'Playfair Display', Georgia, serif; }
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Fixed Top Header */
+    /* Slim Fixed Top Header (Consistent Across All Pages) */
     .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; width: 100%; }
-    .contact-banner {
-      background: #060a14; color: #e2e8f0; font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .contact-banner-inner {
-      max-width: 1120px; margin: 0 auto; padding: 8px 24px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .contact-banner a { color: #5eead4; text-decoration: none; font-weight: 500; }
-    .contact-banner a:hover { text-decoration: underline; }
-    .contact-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-
     nav {
       background: var(--nav-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
-      max-width: 1120px; margin: 0 auto; padding: 14px 24px;
+      max-width: 1080px; margin: 0 auto; padding: 13px 24px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
     .brand { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
@@ -68,7 +56,7 @@
     }
     .nav-links a:hover, .nav-links a.active { color: var(--accent); background: var(--accent-soft); }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 40px 24px 56px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 40px 24px 56px; }
 
     /* Page Heading */
     .back-link {
@@ -207,13 +195,24 @@
     .consolidation-copy h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 3px; }
     .consolidation-copy p { font-size: 13.5px; color: var(--muted); }
 
-    /* Footer */
+    /* Bottom Contact Banner + Footer */
+    .contact-banner {
+      background: #060a14; color: #e2e8f0; font-size: 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .contact-banner-inner {
+      max-width: 1080px; margin: 0 auto; padding: 14px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .contact-banner a { color: #5eead4; text-decoration: none; font-weight: 500; }
+    .contact-banner a:hover { text-decoration: underline; }
+    .contact-items { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+
     footer {
-      border-top: 1px solid var(--border); padding: 28px 0 36px; text-align: center;
+      border-top: 1px solid var(--border); padding: 24px 0 32px; text-align: center;
       font-size: 13px; color: var(--muted);
     }
-    footer a { color: var(--accent); text-decoration: none; }
-    .theme-wrap { margin-top: 14px; }
+    .theme-wrap { margin-top: 12px; }
     .theme-btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
@@ -222,11 +221,6 @@
 
     /* Mobile Optimization */
     @media (max-width: 640px) {
-      .contact-banner-inner {
-        padding: 6px 12px; justify-content: center; text-align: center; font-size: 11px; gap: 4px;
-      }
-      .contact-items { justify-content: center; gap: 6px 12px; }
-      .banner-loc { display: none; }
       .nav-inner { flex-direction: column; padding: 10px 14px; gap: 8px; }
       .brand { font-size: 15.5px; text-align: center; }
       .nav-links { width: 100%; justify-content: center; gap: 8px; flex-wrap: wrap; }
@@ -236,28 +230,20 @@
       .btn-group { width: 100%; }
       .ctrl-btn { flex: 1; text-align: center; font-size: 12px; padding: 8px 10px; }
       .consolidation-banner { flex-direction: column; text-align: center; padding: 18px 16px; }
+      .contact-banner-inner { justify-content: center; text-align: center; font-size: 12px; padding: 12px 16px; }
+      .contact-items { justify-content: center; gap: 8px 14px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- FIXED TOP HEADER -->
+  <!-- SLIM FIXED TOP HEADER -->
   <header class="site-header" id="siteHeader">
-    <div class="contact-banner">
-      <div class="contact-banner-inner">
-        <div class="contact-items">
-          <span>📧 <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a></span>
-          <span>📞 <a href="tel:+916360713831">+91 63607 13831</a></span>
-          <span>💼 <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">linkedin.com/in/naveen-ramdurg</a></span>
-        </div>
-        <div class="banner-loc">Bengaluru, India &bull; Chartered Accountant (ICAI)</div>
-      </div>
-    </div>
     <nav>
       <div class="nav-inner">
         <a href="index.html" class="brand serif">Naveen Ramdurg, <span>Chartered Accountant</span></a>
         <div class="nav-links">
-          <a href="index.html">Resume</a>
+          <a href="index.html">Portfolio</a>
           <a href="case-study.html">Case Study</a>
           <a href="blog.html">Blog</a>
         </div>
@@ -266,7 +252,7 @@
   </header>
 
   <main class="container">
-    <a href="index.html" class="back-link">&larr; Back to Resume</a>
+    <a href="index.html" class="back-link">&larr; Back to Portfolio</a>
 
     <div class="page-head">
       <h1 class="serif">Headcount Intelligence Agent (Gemini Gem)</h1>
@@ -390,13 +376,21 @@
 
   </main>
 
+  <!-- BOTTOM CONTACT BANNER -->
+  <div class="contact-banner">
+    <div class="contact-banner-inner">
+      <div class="contact-items">
+        <span>📧 <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a></span>
+        <span>📞 <a href="tel:+916360713831">+91 63607 13831</a></span>
+        <span>💼 <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">linkedin.com/in/naveen-ramdurg</a></span>
+      </div>
+      <div>Bengaluru, India &bull; Chartered Accountant (ICAI)</div>
+    </div>
+  </div>
+
   <footer>
     <div class="container" style="padding:0 24px;">
-      <div>
-        &copy; <span id="yr"></span> Naveen Ramdurg, Chartered Accountant &bull;
-        <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a> &bull;
-        <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">LinkedIn</a>
-      </div>
+      <div>&copy; <span id="yr"></span> Naveen Ramdurg, Chartered Accountant</div>
       <div class="theme-wrap">
         <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Switch to Light Mode</button>
       </div>
@@ -462,13 +456,11 @@
       clearTimers();
       resetUI();
 
-      // Stage 1: Gmail Intake
       timers.push(setTimeout(() => {
         document.getElementById('stage1').className = 'stage active';
         document.getElementById('st1').textContent = 'Captured';
       }, 200));
 
-      // Stage 2: SAC HC Report Lookup
       timers.push(setTimeout(() => {
         document.getElementById('stage1').className = 'stage done';
         document.getElementById('stage2').className = 'stage active';
@@ -484,7 +476,6 @@
         }, 1250 + idx * 280));
       });
 
-      // Stage 3: Tagging & Variable Audit
       timers.push(setTimeout(() => {
         document.getElementById('stage2').className = 'stage done';
         document.getElementById('stage3').className = 'stage active';
@@ -506,7 +497,6 @@
         }, 2550 + idx * 300));
       });
 
-      // Stage 4: Movement Commentary
       timers.push(setTimeout(() => {
         document.getElementById('stage3').className = mode === 'move' ? 'stage done' : 'stage flagged';
         document.getElementById('stage4').className = mode === 'move' ? 'stage active' : 'stage flagged';
