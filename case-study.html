@@ -30,33 +30,21 @@
     body {
       font-family: 'Inter', -apple-system, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.6;
-      padding-top: 104px;
+      padding-top: 64px;
       transition: background 0.25s, color 0.25s;
     }
     .serif { font-family: 'Playfair Display', Georgia, serif; }
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Permanently Fixed Top Header */
+    /* Slim Fixed Top Header */
     .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; width: 100%; }
-    .contact-banner {
-      background: #060a14; color: #e2e8f0; font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .contact-banner-inner {
-      max-width: 1080px; margin: 0 auto; padding: 8px 24px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .contact-banner a { color: #5eead4; text-decoration: none; font-weight: 500; }
-    .contact-banner a:hover { text-decoration: underline; }
-    .contact-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-
     nav {
       background: var(--nav-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
-      max-width: 1080px; margin: 0 auto; padding: 14px 24px;
+      max-width: 1080px; margin: 0 auto; padding: 13px 24px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
     .brand { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
@@ -68,7 +56,7 @@
     }
     .nav-links a:hover, .nav-links a.active { color: var(--accent); background: var(--accent-soft); }
 
-    .container { max-width: 1080px; margin: 0 auto; padding: 48px 24px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 44px 24px; }
     .sec-head { margin-bottom: 24px; }
     .sec-head h1 { font-size: clamp(28px, 4vw, 38px); margin-bottom: 8px; }
     .sec-head p { color: var(--muted); font-size: 15px; width: 100%; }
@@ -110,12 +98,24 @@
     .card li { margin-bottom: 7px; }
     .card li strong { color: var(--text); }
 
+    /* Bottom Contact Banner + Footer */
+    .contact-banner {
+      background: #060a14; color: #e2e8f0; font-size: 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .contact-banner-inner {
+      max-width: 1080px; margin: 0 auto; padding: 14px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .contact-banner a { color: #5eead4; text-decoration: none; font-weight: 500; }
+    .contact-banner a:hover { text-decoration: underline; }
+    .contact-items { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+
     footer {
-      border-top: 1px solid var(--border); padding: 28px 0 36px; text-align: center;
+      border-top: 1px solid var(--border); padding: 24px 0 32px; text-align: center;
       font-size: 13px; color: var(--muted);
     }
-    footer a { color: var(--accent); text-decoration: none; }
-    .theme-wrap { margin-top: 14px; }
+    .theme-wrap { margin-top: 12px; }
     .theme-btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
@@ -124,12 +124,6 @@
 
     /* Mobile Optimization */
     @media (max-width: 640px) {
-      .contact-banner-inner {
-        padding: 6px 12px; justify-content: center; text-align: center;
-        font-size: 11px; gap: 4px;
-      }
-      .contact-items { justify-content: center; gap: 6px 12px; }
-      .banner-loc { display: none; }
       .nav-inner { flex-direction: column; padding: 10px 14px; gap: 8px; }
       .brand { font-size: 15.5px; text-align: center; }
       .nav-links { width: 100%; justify-content: center; gap: 8px; flex-wrap: wrap; }
@@ -141,28 +135,20 @@
       .poc-stat { padding: 12px; }
       .actions { flex-direction: column; gap: 10px; }
       .btn { width: 100%; }
+      .contact-banner-inner { justify-content: center; text-align: center; font-size: 12px; padding: 12px 16px; }
+      .contact-items { justify-content: center; gap: 8px 14px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- FIXED TOP HEADER -->
+  <!-- SLIM FIXED TOP HEADER -->
   <header class="site-header" id="siteHeader">
-    <div class="contact-banner">
-      <div class="contact-banner-inner">
-        <div class="contact-items">
-          <span>📧 <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a></span>
-          <span>📞 <a href="tel:+916360713831">+91 63607 13831</a></span>
-          <span>💼 <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">linkedin.com/in/naveen-ramdurg</a></span>
-        </div>
-        <div class="banner-loc">Bengaluru, India &bull; Chartered Accountant (ICAI)</div>
-      </div>
-    </div>
     <nav>
       <div class="nav-inner">
         <a href="index.html" class="brand serif">Naveen Ramdurg, <span>Chartered Accountant</span></a>
         <div class="nav-links">
-          <a href="index.html">Resume</a>
+          <a href="index.html">Portfolio</a>
           <a href="case-study.html" class="active">Case Study</a>
           <a href="blog.html">Blog</a>
         </div>
@@ -173,12 +159,12 @@
   <main class="container">
     <div class="sec-head">
       <h1 class="serif">Proof of Concept: Financial Modeling Case Study</h1>
-      <p>End-to-end US GAAP financial restatement, 3-statement forecast, contract/tax audit, and live interactive CEO operating dashboard built for a Senior Associate FP&A case study.</p>
+      <p>End-to-end US GAAP financial restatement, 3-statement forecast, contract/tax audit, and live interactive CEO operating dashboard built for a Senior Associate FP&amp;A case study.</p>
     </div>
 
     <div class="poc-box">
-      <span class="tag">Kestrel Grid Systems, Inc. &bull; US GAAP & Series A Plan</span>
-      <h2 class="serif" style="font-size: 24px; margin: 10px 0 8px;">Restated 9M FY2026 Financials & FY2026E–FY2029E 3-Statement Plan</h2>
+      <span class="tag">Kestrel Grid Systems, Inc. &bull; US GAAP &amp; Series A Plan</span>
+      <h2 class="serif" style="font-size: 24px; margin: 10px 0 8px;">Restated 9M FY2026 Financials &amp; FY2026E–FY2029E 3-Statement Plan</h2>
       <p style="font-size: 14.5px; color: var(--muted);">
         Uncovered a 77% revenue overstatement and 4.2x net loss understatement in unadjusted books, resolved 9 US GAAP accounting judgement calls (ASC 606, 350-40, 340-40, 450, 330), audited 6 commercial/tax contracts, and modeled a No-Financing Freeze vs. $12M Series A Funded Plan.
       </p>
@@ -190,7 +176,7 @@
         </div>
         <div class="poc-stat">
           <div class="v mono">20 Live Charts</div>
-          <div class="l">Weekly, Monthly, Qtr & Annual KPIs</div>
+          <div class="l">Weekly, Monthly, Qtr &amp; Annual KPIs</div>
         </div>
         <div class="poc-stat">
           <div class="v mono">$12M Series A</div>
@@ -198,7 +184,7 @@
         </div>
         <div class="poc-stat">
           <div class="v mono">$0.00 Imbalance</div>
-          <div class="l">BS & CFS reconciled across 20 periods</div>
+          <div class="l">BS &amp; CFS reconciled across 20 periods</div>
         </div>
       </div>
 
@@ -211,10 +197,10 @@
 
     <div class="grid-2">
       <div class="card">
-        <h3>Key Accounting & Diligence Findings</h3>
+        <h3>Key Accounting &amp; Diligence Findings</h3>
         <ul>
-          <li><strong>Revenue & Margin Restated:</strong> Netted BAMP utility settlements to 20% agent fee (-$232k) and moved delivery, CS, and production cloud to COGS, exposing -21.3% true Gross Margin.</li>
-          <li><strong>Contract & Tax Audit:</strong> Flagged $24.4k unbilled telemetry overages, $88k premature payout breach, and multi-state sales tax nexus across CA, TX, and VA.</li>
+          <li><strong>Revenue &amp; Margin Restated:</strong> Netted BAMP utility settlements to 20% agent fee (-$232k) and moved delivery, CS, and production cloud to COGS, exposing -21.3% true Gross Margin.</li>
+          <li><strong>Contract &amp; Tax Audit:</strong> Flagged $24.4k unbilled telemetry overages, $88k premature payout breach, and multi-state sales tax nexus across CA, TX, and VA.</li>
           <li><strong>Runway Conclusion:</strong> Proved the business hits zero cash in Sep-27 without financing, establishing a Jan-27 Series A launch timeline.</li>
         </ul>
       </div>
@@ -222,20 +208,28 @@
         <h3>What’s Inside the Deliverables</h3>
         <ul>
           <li><strong>Live CEO Dashboard (HTML):</strong> 20 interactive charts with live scenario switches (Freeze vs. Funded, Blue Ridge conversion, and 10 accounting/cost toggles).</li>
-          <li><strong>Executive Board Memo (PDF):</strong> 2-page CEO & Board memo covering restatement bridge, 9 GAAP judgements, contract risks, and first-90-day finance fixes.</li>
+          <li><strong>Executive Board Memo (PDF):</strong> 2-page CEO &amp; Board memo covering restatement bridge, 9 GAAP judgements, contract risks, and first-90-day finance fixes.</li>
           <li><strong>3-Statement Excel Model (.xlsx):</strong> Fully linked Income Statement, Balance Sheet, and Cash Flow Statement reconciled to $0.00 across 20 periods.</li>
         </ul>
       </div>
     </div>
   </main>
 
+  <!-- BOTTOM CONTACT BANNER -->
+  <div class="contact-banner">
+    <div class="contact-banner-inner">
+      <div class="contact-items">
+        <span>📧 <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a></span>
+        <span>📞 <a href="tel:+916360713831">+91 63607 13831</a></span>
+        <span>💼 <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">linkedin.com/in/naveen-ramdurg</a></span>
+      </div>
+      <div>Bengaluru, India &bull; Chartered Accountant (ICAI)</div>
+    </div>
+  </div>
+
   <footer>
     <div class="container" style="padding:0 24px;">
-      <div>
-        &copy; <span id="yr"></span> Naveen Ramdurg, Chartered Accountant &bull;
-        <a href="mailto:sainaveen407@gmail.com">sainaveen407@gmail.com</a> &bull;
-        <a href="https://linkedin.com/in/naveen-ramdurg" target="_blank">LinkedIn</a>
-      </div>
+      <div>&copy; <span id="yr"></span> Naveen Ramdurg, Chartered Accountant</div>
       <div class="theme-wrap">
         <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Switch to Light Mode</button>
       </div>
@@ -258,16 +252,12 @@
       document.getElementById('themeBtn').textContent =
         theme === 'dark' ? '☀️ Switch to Light Mode' : '🌙 Switch to Dark Mode';
     }
-
     function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme');
-      const next = current === 'dark' ? 'light' : 'dark';
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       localStorage.setItem('theme', next);
       applyTheme(next);
     }
-
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    applyTheme(savedTheme);
+    applyTheme(localStorage.getItem('theme') || 'dark');
   </script>
 </body>
 </html>
